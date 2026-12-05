@@ -1,0 +1,204 @@
+// Headless browser walkthrough of the full demo from a fresh state, with LIVE Grok calls.
+const { test, expect } = require('@playwright/test');
+const path = require('path');
+const fs = require('fs');
+const SHOTS = process.env.SHOTS_DIR || '/workspace/school-facilities-shots';
+fs.mkdirSync(SHOTS, { recursive: true });
+const FIX = path.join(__dirname, 'fixtures');
+const shot = (page, name, loc) => loc ? loc.screenshot({ path: path.join(SHOTS, name + '.png') }) : page.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: true });
+
+test.describe.configure({ mode: 'serial' });
+const S = {};
+
+async function report(page, floor, room, note, photo) {
+  await page.goto('/#/report');
+  await page.getByTestId(`floor-${floor}`).click();
+  await page.getByTestId(`room-${room}`).click();
+  await expect(page.getByTestId('room-panel')).toContainText(`Room ${room}`);
+  await page.getByTestId('note').fill(note);
+  if (photo) await page.getByTestId('photo').setInputFiles(path.join(FIX, photo));
+  await page.getByTestId('analyze').click();
+  await expect(page.getByTestId('f-desc')).toBeVisible();
+}
+async function submitAndGetWO(page) {
+  await page.getByTestId('submit-report').click();
+  await expect(page.getByTestId('submit-ok')).toBeVisible();
+  return (await page.getByTestId('result-wo').textContent()).trim();
+}
+async function overallRanks(page) {
+  await expect(page.getByTestId('page-title')).toBeVisible();
+  await expect(page.locator('[data-testid=overall-ranking] tr[data-rank-id]').first()).toBeVisible();
+  const rows = await page.locator('[data-testid=overall-ranking] tr[data-rank-id]').evaluateAll(trs => trs.map(t => t.dataset.rankId));
+  return Object.fromEntries(rows.map((id, i) => [id, i + 1]));
+}
+
+test('1. Staff report on clickable floor map with photo; Grok description is editable', async ({ page }) => {
+  await report(page, 2, 204, 'Water is dripping from the ceiling near the windows, tiles are stained and there is a bucket on the floor.', 'leak_room204.jpg');
+  await expect(page.getByTestId('f-cat')).toHaveValue('Roofing');
+  const desc = await page.getByTestId('f-desc').inputValue();
+  await page.getByTestId('f-desc').fill(desc + ' Reported by Ms. Rivera (edited by staff).');
+  await shot(page, '01-report-grok-review');
+  S.leak = await submitAndGetWO(page);
+  await page.reload();
+  await page.getByTestId('room-204').click();
+  await expect(page.getByTestId('room-panel')).toContainText(S.leak);
+  await page.goto(`/#/wo/${S.leak}`);
+  await expect(page.getByTestId('wo-desc')).toContainText('edited by staff');
+  await expect(page.locator('[data-testid^=report-]').first()).toContainText("Grok's draft");
+});
+
+test('2. Second report of the same leak links to the same work order', async ({ page }) => {
+  await report(page, 2, 204, "Ceiling in 204 is leaking again after last night's rain, the brown stain over the windows is bigger.");
+  await expect(page.getByTestId('dup-box')).toContainText(`same issue as ${S.leak}`);
+  await expect(page.getByTestId(`link-${S.leak}`)).toBeChecked();
+  await shot(page, '02-duplicate-detected');
+  expect(await submitAndGetWO(page)).toBe(S.leak);
+  await expect(page.getByTestId('submit-ok')).toContainText('linked');
+  await page.goto(`/#/wo/${S.leak}`); await page.reload();
+  await expect(page.locator('[data-testid^=report-]')).toHaveCount(2);
+});
+
+test('3. Broken light in Room 204 creates a separate work order routed In-House', async ({ page }) => {
+  await report(page, 2, 204, 'The light fixture over the back row of desks is out; that part of the room is dark.', 'light_out_room204.jpg');
+  await expect(page.getByTestId('dup-box')).toContainText('No matching open work order');
+  await expect(page.getByTestId('link-new')).toBeChecked();
+  S.light = await submitAndGetWO(page);
+  expect(S.light).not.toBe(S.leak);
+  await page.goto('/#/in-house'); await page.reload();
+  await expect(page.getByTestId(`job-${S.light}`)).toBeVisible();
+  await expect(page.getByTestId(`job-${S.light}`).getByTestId('route-reason')).not.toBeEmpty();
+});
+
+test('4. Unclear job goes to Needs Review with Insufficient data; urgent leak stays visible unpriced', async ({ page }) => {
+  await report(page, 3, 313, 'Strange sweet chemical smell in the room since this morning, no idea where it is coming from.');
+  S.odor = await submitAndGetWO(page);
+  await page.goto('/#/needs-review'); await page.reload();
+  const card = page.getByTestId(`job-${S.odor}`);
+  await expect(card).toBeVisible();
+  await expect(card.getByTestId('insufficient')).toBeVisible();
+  await expect(page.locator(`[data-urgent-id="${S.leak}"]`)).toBeVisible();
+  await shot(page, '04-needs-review');
+});
+
+test('5. Confirmed roof repair goes Outsourced with estimate sources and assumptions', async ({ page }) => {
+  await page.goto(`/#/wo/${S.leak}`);
+  await page.getByTestId('scope-notes').fill('Roofer inspection confirmed a failed membrane seam and flashing on the flat roof section directly above Room 204 (about 200 sq ft). Section repair needed. Roof access requires a boom lift or scaffold.');
+  await page.getByTestId('confirm-scope').click();
+  await expect(page.getByTestId('call-mode')).toContainText('Repair quote', { timeout: 120000 });
+  await page.reload();
+  await expect(page.getByTestId('wo-title')).toBeVisible();
+  await expect(page.locator('.tag.os').first()).toBeVisible();
+  await expect(page.getByTestId('estimate')).toContainText("Grok's estimate");
+  await expect(page.getByTestId('sources').locator('tr')).not.toHaveCount(1);
+  await expect(page.getByTestId('assumptions')).toBeVisible();
+  await expect(page.getByTestId('req-items')).toHaveValue(/access|lift|scaffold/i);
+  await shot(page, '05-outsourced-estimate-sources');
+  await shot(page, '05b-estimate-card', page.getByTestId('estimate').locator('xpath=..'));
+});
+
+test('6. Admin moves a job without losing history', async ({ page }) => {
+  await page.goto('/#/needs-review');
+  await page.getByTestId(`move-${S.odor}`).selectOption('outsourced');
+  await page.locator(`[data-move-reason="${S.odor}"]`).fill('Needs an industrial hygienist / HVAC contractor to diagnose');
+  await page.getByTestId(`move-btn-${S.odor}`).click();
+  await expect(page.getByTestId(`job-${S.odor}`)).toHaveCount(0);
+  await page.goto(`/#/wo/${S.odor}`); await page.reload();
+  const hist = page.getByTestId('history');
+  await expect(hist.locator('[data-event=created]')).toHaveCount(1);
+  await expect(hist.locator('[data-event=routed]')).toHaveCount(1);
+  await expect(hist.locator('[data-event=moved]')).toContainText('Needs Review to Outsourced');
+  await expect(page.getByTestId('call-mode')).toContainText('Diagnostic');
+});
+
+test('7. Approved test number can be called (simulated); unapproved real vendor is blocked', async ({ page }) => {
+  // My test number on the unclear (diagnostic) job
+  await page.goto(`/#/wo/${S.odor}`);
+  await page.getByTestId('phone-number').fill('+1-555-0100');
+  await page.getByTestId('phone-mine').check();
+  await page.getByTestId('add-phone').click();
+  await expect(page.getByTestId('approve-+15550100')).toBeVisible();
+  await page.getByTestId('approve-+15550100').check();
+  await expect(page.locator('[data-phone="+15550100"] .tag.ok')).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId('approve-+15550100')).toBeChecked();
+  await page.getByTestId('call-+15550100').click();
+  await expect(page.getByTestId('dial-number')).toHaveText('+15550100');
+  await expect(page.getByTestId('dial-mode')).toContainText('Diagnostic');
+  await expect(page.getByTestId('dial-script').locator('li')).not.toHaveCount(0);
+  await shot(page, '07a-before-dialing', page.locator('#modal-box'));
+  await page.getByTestId('confirm-dial').click();
+  await expect(page.getByTestId('quotes')).toBeVisible({ timeout: 120000 });
+  await expect(page.getByTestId('call-completed')).toContainText('SIMULATED');
+
+  // Real vendors via live search on the roof job; calling one without approval is blocked
+  await page.goto(`/#/wo/${S.leak}`);
+  await page.getByTestId('vendor-search').click();
+  await expect(page.getByTestId('source-link').first()).toBeVisible({ timeout: 200000 });
+  const realRow = page.locator('tr[data-phone]').filter({ has: page.getByTestId('source-link') }).first();
+  await realRow.locator('button[data-call]').click();
+  await expect(page.locator('#modal-box')).toContainText('NOT approved');
+  await page.getByTestId('confirm-dial').click();
+  await expect(page.getByTestId('dial-blocked')).toContainText('blocked');
+  await shot(page, '07b-unapproved-blocked', page.locator('#modal-box'));
+  await page.locator('#close-blocked').click();
+  await expect(page.getByTestId('call-blocked')).toBeVisible();
+});
+
+async function addApproveCall(page, number, label) {
+  const norm = '+' + number.replace(/\D/g, '');
+  await page.getByTestId('phone-number').fill(number);
+  await page.getByTestId('phone-label').fill(label);
+  await page.getByTestId('add-phone').click();
+  await expect(page.getByTestId(`approve-${norm}`)).toBeVisible();
+  await page.getByTestId(`approve-${norm}`).check();
+  await expect(page.locator(`[data-phone="${norm}"] .tag.ok`)).toBeVisible();
+  await page.getByTestId(`call-${norm}`).click();
+  await expect(page.getByTestId('dial-mode')).toContainText('Repair quote');
+  await page.getByTestId('confirm-dial').click();
+  await expect(page.locator('#modal')).toBeHidden({ timeout: 120000 });
+}
+
+test('8. $3,000 vs $4,500 quotes: scope difference flagged; selecting $4,500 updates shared ranking on both pages', async ({ page }) => {
+  await page.goto('/#/outsourced'); await page.reload();
+  S.before = await overallRanks(page);
+  expect(S.before[S.leak]).toBeTruthy(); expect(S.before[S.light]).toBeTruthy();
+  await shot(page, '08a-outsourced-ranking-before');
+  await page.goto(`/#/wo/${S.leak}`);
+  await addApproveCall(page, '+1-555-0101', 'Vendor A');
+  await addApproveCall(page, '+1-555-0102', 'Vendor B');
+  await page.reload();
+  await expect(page.getByTestId('scope-flag')).toContainText('EXCLUDES required item');
+  await expect(page.locator('tr[data-quote="3000"]')).toContainText('excludes');
+  await shot(page, '08b-quote-scope-difference', page.getByTestId('quotes-card'));
+  await page.getByTestId('select-quote-4500').click();
+  await expect(page.getByTestId('selected-quote')).toContainText('$4,500');
+  await page.reload();
+  await expect(page.getByTestId('selected-quote')).toContainText("Grok's original estimate");
+  await expect(page.getByTestId('estimate')).toContainText("Grok's estimate");
+  await shot(page, '08c-selected-quote-estimate-kept', page.getByTestId('estimate').locator('xpath=..'));
+  await page.goto('/#/in-house'); await page.reload();
+  const ih = await overallRanks(page);
+  await page.goto('/#/outsourced'); await page.reload();
+  const os = await overallRanks(page);
+  expect(ih).toEqual(os);
+  console.log('ranks before', S.before, 'after', os);
+  expect(os[S.leak]).toBeGreaterThan(S.before[S.leak]);
+  expect(os[S.light]).toBeLessThan(S.before[S.light]);
+  await expect(page.getByTestId(`job-${S.leak}`).getByTestId('rank-why')).toContainText('Selected quote');
+  await shot(page, '08d-outsourced-ranking-after');
+  await page.goto('/#/in-house');
+  await expect(page.getByTestId(`job-${S.light}`).getByTestId('overall-rank')).toHaveText(`#${os[S.light]}`);
+  await shot(page, '08e-inhouse-ranking-after');
+});
+
+test('9. Admin priority override changes the shared ranking and persists', async ({ page }) => {
+  await page.goto('/#/outsourced');
+  await page.getByTestId(`prio-${S.leak}`).selectOption('critical');
+  await page.locator(`[data-prio-reason="${S.leak}"]`).fill('Heavy rain forecast; classroom closed');
+  await page.getByTestId(`prio-btn-${S.leak}`).click();
+  await expect(page.getByTestId(`job-${S.leak}`).getByTestId('overall-rank')).toHaveText('#1');
+  await page.goto('/#/in-house'); await page.reload();
+  expect((await overallRanks(page))[S.leak]).toBe(1);
+  await expect(page.getByTestId(`job-${S.light}`).getByTestId('rank-why')).toContainText(`Below #1 ${S.leak}`);
+  await shot(page, '09-priority-override');
+});
