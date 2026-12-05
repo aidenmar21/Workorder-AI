@@ -432,6 +432,18 @@ const ISSUES: Issue[] = [
     statute: "c.149",
   },
   {
+    id: "general",
+    label: "General repair",
+    trade: "Carpentry",
+    tier: "ops",
+    urgency: 40,
+    system: null,
+    licensed: false,
+    reset: false,
+    campaign: false,
+    statute: "c.149",
+  },
+  {
     id: "pests",
     label: "Pest report",
     trade: "Grounds",

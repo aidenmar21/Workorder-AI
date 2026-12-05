@@ -15,6 +15,9 @@ import {
 } from "lucide-react";
 import { Dashboard } from "@/components/Dashboard";
 import { FloorPlan, type Pin } from "@/components/FloorPlan";
+import { IPhoneFrame } from "@/components/IPhoneFrame";
+import { PhoneReport } from "@/components/PhoneReport";
+import { readLive } from "@/lib/liveSync";
 import { nearestBuilding } from "@/lib/geo";
 import { dayLabel, money, when } from "@/lib/format";
 import { SAMPLE_PHOTOS } from "@/lib/mockClassify";
@@ -122,6 +125,8 @@ export function Shell({ view }: { view: View }) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [justFiled, setJustFiled] = useState<string | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
+  const [extra, setExtra] = useState<Ticket[]>([]);
+  const [phoneOpen, setPhoneOpen] = useState(true);
   const seenIds = useRef<Set<string> | null>(null);
   const [note, setNote] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -209,6 +214,29 @@ export function Shell({ view }: { view: View }) {
   const building = buildings.find((item) => item.id === buildingId);
   const handle = shortHandle(queue?.building.name || building?.name || "quincy");
 
+  useEffect(() => {
+    const apply = (ticket: Ticket) => {
+      setExtra((current) => [ticket, ...current.filter((item) => item.id !== ticket.id)]);
+      setHighlightId(ticket.id);
+      setOpenId(ticket.id);
+      setJustFiled(ticket.id);
+    };
+    setExtra(readLive() as Ticket[]);
+    const onCustom = (event: Event) => apply((event as CustomEvent<Ticket>).detail);
+    window.addEventListener("wo-live", onCustom);
+    let channel: BroadcastChannel | null = null;
+    try {
+      channel = new BroadcastChannel("workorder-ai");
+      channel.onmessage = (message) => apply(message.data as Ticket);
+    } catch {
+      channel = null;
+    }
+    return () => {
+      window.removeEventListener("wo-live", onCustom);
+      channel?.close();
+    };
+  }, []);
+
   const ranked = useMemo(() => {
     const tickets = (queue?.tickets ?? []).filter((ticket) => showStale || !ticket.score.stale);
     const q = query.trim().toLowerCase();
@@ -219,7 +247,8 @@ export function Shell({ view }: { view: View }) {
   }, [queue, showStale, query]);
 
   const feed = useMemo(() => {
-    let list = ranked;
+    const known = new Set(ranked.map((ticket) => ticket.id));
+    let list = [...extra.filter((ticket) => !known.has(ticket.id)), ...ranked];
     if (view === "approvals") list = list.filter((ticket) => ticket.recommendation.path === "outsource");
     if (view === "plan" && pinId) list = list.filter((ticket) => ticket.id === pinId);
     if (view === "desk" && mode === "route" && list.length > 1) {
@@ -235,7 +264,7 @@ export function Shell({ view }: { view: View }) {
       if (fresh) list = [fresh, ...list.filter((ticket) => ticket.id !== justFiled)];
     }
     return list;
-  }, [ranked, view, pinId, mode, routeFrom, justFiled]);
+  }, [ranked, extra, view, pinId, mode, routeFrom, justFiled]);
 
   const pins: Pin[] = ranked.map((ticket) => ({
     id: ticket.id,
@@ -418,6 +447,21 @@ export function Shell({ view }: { view: View }) {
         </header>
 
         {view === "desk" ? (
+          <div className="stage">
+            {phoneOpen ? (
+              <div className="dock">
+                <button type="button" className="tiny" onClick={() => setPhoneOpen(false)}>
+                  Hide phone
+                </button>
+                <IPhoneFrame docked>
+                  <PhoneReport embedded onClose={() => setPhoneOpen(false)} />
+                </IPhoneFrame>
+              </div>
+            ) : (
+              <button type="button" className="pill ghost" onClick={() => setPhoneOpen(true)}>
+                Show phone
+              </button>
+            )}
           <Dashboard
             tickets={feed}
             pins={pins}
@@ -443,6 +487,7 @@ export function Shell({ view }: { view: View }) {
               if (openId) void decide(openId, action, quoteId);
             }}
           />
+          </div>
         ) : null}
 
         <div className={view === "desk" ? "column desk-narrow" : "column"}>

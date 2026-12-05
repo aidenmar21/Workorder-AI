@@ -1,46 +1,63 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { FloorPlan } from "@/components/FloorPlan";
+import { useEffect, useRef, useState } from "react";
+import { ImagePlus, Lock, MapPin, Shield, Users, X } from "lucide-react";
 import { nearestBuilding } from "@/lib/geo";
+import { publishLive } from "@/lib/liveSync";
 import { SAMPLE_PHOTOS } from "@/lib/mockClassify";
-import { listIssues, type Trade } from "@/lib/taxonomy";
+import { TIER_LABEL, TRADES, type Tier, type Trade } from "@/lib/taxonomy";
 
 type Building = { id: string; name: string; address: string; lat: number; lon: number };
+type Similar = { id: string; description: string; dateOpened: string; trade: string };
 
-const STEPS = ["Photo", "Issue", "Details", "Place"];
-const ZONE_ROOM: Record<string, string> = { "f3-b": "310", "f2-b": "214", "f2-a": "209", "f1-d": "128" };
+const STUDENTS = [
+  ["room", "One room"],
+  ["floor", "A floor"],
+  ["building", "The building"],
+] as const;
 
-export function PhoneReport() {
-  const [step, setStep] = useState(0);
+export function PhoneReport({
+  embedded = false,
+  onClose,
+  onFiled,
+}: {
+  embedded?: boolean;
+  onClose?: () => void;
+  onFiled?: (ticket: { id: string }) => void;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const [buildings, setBuildings] = useState<Building[]>([]);
   const [buildingId, setBuildingId] = useState("BPS-123");
-  const [file, setFile] = useState<File | null>(null);
-  const [extra, setExtra] = useState(false);
-  const [sampleId, setSampleId] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
+  const [sampleId, setSampleId] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [finePointer, setFinePointer] = useState(false);
+  const [tab, setTab] = useState<"work" | "similar">("work");
+  const [similar, setSimilar] = useState<Similar[]>([]);
   const [issueId, setIssueId] = useState("");
-  const [trade, setTrade] = useState<Trade>("HVAC");
-  const [tierLabel, setTierLabel] = useState("");
-  const [tier, setTier] = useState("health");
   const [label, setLabel] = useState("");
+  const [trade, setTrade] = useState<Trade>("Carpentry");
+  const [tier, setTier] = useState<Tier>("ops");
   const [description, setDescription] = useState("");
-  const [classifier, setClassifier] = useState("mock");
+  const [classifier, setClassifier] = useState("staff");
   const [room, setRoom] = useState("");
   const [floor, setFloor] = useState("2");
-  const [zoneId, setZoneId] = useState("");
-  const [students, setStudents] = useState<"room" | "floor" | "building">("room");
+  const [showMap, setShowMap] = useState(false);
+  const [students, setStudents] = useState<(typeof STUDENTS)[number][0]>("room");
+  const [safety, setSafety] = useState(false);
   const [gpsNote, setGpsNote] = useState("Using the school pin.");
-  const [userPin, setUserPin] = useState<{ x: number; y: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sent, setSent] = useState<{ id: string; score: number; tier: string } | null>(null);
 
   useEffect(() => {
+    setFinePointer(window.matchMedia("(pointer: fine)").matches);
     const params = new URLSearchParams(window.location.search);
-    const building = params.get("building");
+    if (params.get("building")) setBuildingId(params.get("building")!);
     const qrRoom = params.get("room");
-    if (building) setBuildingId(building);
     if (qrRoom && /^[1-4]\d{2}$/.test(qrRoom)) {
       setRoom(qrRoom);
       setFloor(qrRoom[0]);
@@ -49,10 +66,36 @@ export function PhoneReport() {
       .then((response) => response.json())
       .then((payload: { buildings: Building[] }) => setBuildings(payload.buildings))
       .catch(() => setError("Could not load schools."));
+    return () => stopCamera();
   }, []);
 
   const building = buildings.find((item) => item.id === buildingId);
-  const issues = listIssues();
+
+  useEffect(() => {
+    if (!issueId || !buildingId) return;
+    fetch(`/api/work-orders?building=${encodeURIComponent(buildingId)}`)
+      .then((response) => response.json())
+      .then((payload: { tickets?: { id: string; description: string; dateOpened: string; trade: string; score: { issueId: string } }[] }) => {
+        const rows = (payload.tickets ?? []).filter((ticket) => ticket.score.issueId === issueId).slice(0, 6);
+        setSimilar(rows);
+      })
+      .catch(() => setSimilar([]));
+  }, [issueId, buildingId]);
+
+  function stopCamera() {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    setCameraOn(false);
+  }
+
+  async function useImage(blob: Blob, name: string) {
+    const scaled = await downscale(blob);
+    const url = URL.createObjectURL(scaled);
+    setPreview(url);
+    setSampleId("");
+    setFile(new File([scaled], name, { type: "image/jpeg" }));
+    await classify(new File([scaled], name, { type: "image/jpeg" }), "");
+  }
 
   async function classify(nextFile: File | null, nextSample: string) {
     setError("");
@@ -72,29 +115,57 @@ export function PhoneReport() {
     if (payload.label) setLabel(payload.label);
     if (payload.trade) setTrade(payload.trade);
     if (payload.tier) setTier(payload.tier);
-    if (payload.tierLabel) setTierLabel(payload.tierLabel);
-    if (payload.suggestedDescription) setDescription(payload.suggestedDescription);
-    setStep(1);
+    setDescription(payload.suggestedDescription || "");
+    setSafety(payload.issueId === "exterior-lock" || payload.tier === "life" || payload.tier === "security");
+  }
+
+  async function startCamera() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      fileRef.current?.click();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      streamRef.current = stream;
+      setCameraOn(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+    } catch {
+      fileRef.current?.click();
+    }
+  }
+
+  async function shutter() {
+    const video = videoRef.current;
+    if (!video) return;
+    const blob = await frameBlob(video);
+    stopCamera();
+    await useImage(blob, "camera.jpg");
   }
 
   function locate() {
-    if (!navigator.geolocation || buildings.length === 0) {
-      setGpsNote("Location is off. Using the school pin.");
+    if (!navigator.geolocation) {
+      setGpsNote("Using the school pin.");
+      setShowMap(true);
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const nearest = nearestBuilding(position.coords.latitude, position.coords.longitude, buildings);
-        const pin = project(position.coords.latitude, position.coords.longitude);
-        setUserPin(pin);
-        if (nearest && nearest.meters < 150) {
+        if (nearest && nearest.meters < 200) {
           setBuildingId(nearest.building.id);
-          setGpsNote(`GPS puts you at ${nearest.building.name}.`);
-        } else if (nearest) {
-          setGpsNote(`Nearest school is ${nearest.building.name}, about ${Math.round(nearest.meters)} m away. Keeping ${building?.name ?? "this building"}.`);
+          setGpsNote(`GPS pin: ${nearest.building.name}.`);
+        } else {
+          setGpsNote(nearest ? `Nearest is ${nearest.building.name}. Using ${building?.name ?? "the selected school"}.` : "Using the school pin.");
         }
+        setShowMap(true);
       },
-      () => setGpsNote("Location was blocked. Using the school pin."),
+      () => {
+        setGpsNote("Location was blocked. Using the school pin.");
+        setShowMap(true);
+      },
       { enableHighAccuracy: true, timeout: 4000 },
     );
   }
@@ -102,16 +173,14 @@ export function PhoneReport() {
   async function submit() {
     setBusy(true);
     setError("");
-    const who = students === "building" ? " Affects the building." : students === "floor" ? " Affects the whole floor." : " Affects one classroom.";
-    const floorBit = floor ? ` Floor ${floor}.` : "";
-    const text = `${description}${room && !description.includes(room) ? ` Room ${room}.` : ""}${floorBit}${who}`;
+    const who = STUDENTS.find((item) => item[0] === students)?.[1] ?? "One room";
+    const text = `${description}${room && !description.includes(room) ? ` Room ${room}.` : ""} Floor ${floor}. Students affected: ${who}.${safety ? " Safety risk." : ""}`;
     const body = new FormData();
     body.set("buildingId", buildingId);
-    body.set("issueId", issueId);
+    body.set("issueId", issueId || "general");
     body.set("trade", trade);
     body.set("description", text.trim());
     if (room) body.set("room", room);
-    if (zoneId) body.set("zoneId", zoneId);
     body.set("classifier", classifier);
     if (sampleId) body.set("sampleId", sampleId);
     if (file && !sampleId) body.set("file", file);
@@ -122,230 +191,215 @@ export function PhoneReport() {
       setError(payload.error || "Could not send that.");
       return;
     }
+    publishLive(payload.ticket);
+    onFiled?.(payload.ticket);
     setSent({ id: payload.ticket.id, score: payload.ticket.score.score, tier: payload.ticket.score.tier });
   }
 
   const school = building ? project(building.lat, building.lon) : { x: 140, y: 90 };
 
   return (
-    <main className="phone">
-      <div className="dots" aria-label="Progress">
-        {STEPS.map((name, index) => (
-          <i key={name} className={sent || index <= step ? "on" : ""} title={name} />
-        ))}
+    <div className={embedded ? "sheet embedded" : "sheet"}>
+      <div className="sheet-top">
+        <button
+          type="button"
+          className="close-pill"
+          aria-label="Close"
+          onClick={() => (onClose ? onClose() : (window.location.href = "/"))}
+        >
+          <X size={18} />
+        </button>
       </div>
-      <p className="tiny" style={{ textAlign: "center", margin: "8px 0 14px" }}>
-        {sent ? "Sent" : STEPS[step]}
-      </p>
-
       {sent ? (
-        <section className="card">
-          <h1 style={{ fontSize: 22, margin: "4px 0 8px" }}>Sent to facilities</h1>
+        <section className="note-card" style={{ padding: 16 }}>
+          <h1 style={{ fontSize: 22, margin: "8px 0" }}>Sent to facilities</h1>
           <p>
             {sent.id}
             <br />
             <span className={`score tier-${sent.tier}`}>Priority {sent.score}</span>
           </p>
-          <div className="track" aria-label="Status">
+          <div className="track">
             <span className="on">Sent</span>
             <span className="on">Queued</span>
             <span>Assigned</span>
           </div>
-          <a className="pill" href={`/?building=${buildingId}&ticket=${sent.id}`} style={{ marginTop: 16 }}>
-            See the desk
-          </a>
         </section>
-      ) : null}
-
-      {!sent && step === 0 ? (
-        <section>
-          <label className="capture">
-            {preview ? <img src={preview} alt="" /> : <span>Take or upload a photo</span>}
+      ) : (
+        <div className="sheet-body">
+          <div className="photo-card">
+            {cameraOn ? (
+              <video ref={videoRef} muted playsInline />
+            ) : preview ? (
+              <img src={preview} alt="Problem" />
+            ) : (
+              <button type="button" className="photo-empty" onClick={() => (finePointer ? void startCamera() : fileRef.current?.click())}>
+                Add a photo
+              </button>
+            )}
+            <div className="photo-actions">
+              {finePointer ? (
+                <button type="button" className="pill ghost" onClick={() => (cameraOn ? void shutter() : void startCamera())}>
+                  {cameraOn ? "Shutter" : "Take photo"}
+                </button>
+              ) : null}
+              <button type="button" className="pill ghost" onClick={() => fileRef.current?.click()}>
+                <ImagePlus size={14} /> Upload
+              </button>
+            </div>
+            <div className="samples">
+              {SAMPLE_PHOTOS.map((sample) => (
+                <button
+                  key={sample.id}
+                  type="button"
+                  aria-label={sample.label}
+                  onClick={() => {
+                    stopCamera();
+                    setSampleId(sample.id);
+                    setFile(null);
+                    setPreview(sample.file);
+                    void classify(null, sample.id);
+                  }}
+                >
+                  <img src={sample.file} alt="" />
+                  <span>sample photo</span>
+                </button>
+              ))}
+            </div>
             <input
+              ref={fileRef}
               type="file"
               accept="image/*"
               capture="environment"
               hidden
               onChange={(event) => {
-                const next = event.target.files?.[0] ?? null;
-                setSampleId("");
-                setFile(next);
-                setPreview(next ? URL.createObjectURL(next) : null);
-                if (next) void classify(next, "");
+                const next = event.target.files?.[0];
+                if (next) void useImage(next, next.name || "upload.jpg");
               }}
             />
-          </label>
-          <div className="samples big">
-            {SAMPLE_PHOTOS.map((sample) => (
-              <button
-                key={sample.id}
-                type="button"
-                aria-label={sample.label}
-                onClick={() => {
-                  setSampleId(sample.id);
-                  setFile(null);
-                  setPreview(sample.file);
-                  void classify(null, sample.id);
-                }}
-              >
-                <img src={sample.file} alt="" />
-              </button>
-            ))}
           </div>
-          <p className="tiny">Do not photograph students. A photo of a person is refused and not stored.</p>
-        </section>
-      ) : null}
 
-      {!sent && step === 1 ? (
-        <section className="card" data-hold>
-          <p className="tiny">{classifier === "grok" ? "Grok" : "Sample classifier"} · confirm or remove</p>
-          {issueId ? (
-            <p className="chips-row">
-              <span className={`chip ${tier}`}>{label || "Issue"}</span>
-              <span className="chip">{trade}</span>
-              <span className={`chip ${tier}`}>{tierLabel || "Priority"}</span>
-              <button type="button" className="tiny" onClick={() => setIssueId("")} aria-label="Remove the detected issue">
-                Remove
-              </button>
-            </p>
+          <div className="sheet-tabs">
+            <button type="button" className={tab === "work" ? "on" : ""} onClick={() => setTab("work")}>
+              Work order
+            </button>
+            <button type="button" className={tab === "similar" ? "on" : ""} onClick={() => setTab("similar")}>
+              Similar
+            </button>
+          </div>
+
+          {tab === "similar" ? (
+            <div className="note-card" style={{ padding: 14 }}>
+              {similar.length === 0 ? <p className="tiny">No similar open tickets at this building.</p> : null}
+              {similar.map((item) => (
+                <p key={item.id} className="tiny">
+                  <strong>{item.id}</strong> · {item.trade} · {item.dateOpened}
+                  <br />
+                  {item.description}
+                </p>
+              ))}
+            </div>
           ) : (
-            <label className="field">
-              Issue
-              <select
-                value={issueId}
-                onChange={(event) => {
-                  const next = issues.find((issue) => issue.id === event.target.value);
-                  setIssueId(event.target.value);
-                  if (next) {
-                    setTrade(next.trade);
-                    setLabel(next.label);
-                    setTier(next.tier);
-                    setTierLabel(next.tier);
-                    if (!description) setDescription(next.label);
-                  }
-                }}
-              >
-                <option value="">Choose</option>
-                {issues.map((issue) => (
-                  <option key={issue.id} value={issue.id}>
-                    {issue.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <button type="button" className="tiny" onClick={() => setExtra(true)}>
-            {extra ? "Extra photo noted" : "Add another photo"}
-          </button>
-          <div className="actions">
-            <button type="button" className="pill ghost" onClick={() => setStep(0)}>
-              Back
-            </button>
-            <button type="button" className="pill" disabled={!issueId} onClick={() => setStep(2)}>
-              Next
-            </button>
-          </div>
-        </section>
-      ) : null}
-
-      {!sent && step === 2 ? (
-        <section className="card" data-hold>
-          <label className="field">
-            What should facilities do?
-            <textarea value={description} onChange={(event) => setDescription(event.target.value)} />
-          </label>
-          <label className="field">
-            Room
-            <input value={room} inputMode="numeric" onChange={(event) => {
-              const next = event.target.value.replace(/\D/g, "").slice(0, 3);
-              setRoom(next);
-              if (/^[1-4]/.test(next)) setFloor(next[0]);
-            }} />
-          </label>
-          <label className="field">
-            Floor
-            <select value={floor} onChange={(event) => setFloor(event.target.value)}>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-            </select>
-          </label>
-          <p className="tiny">Students affected</p>
-          <div className="actions">
-            {(
-              [
-                ["room", "One room"],
-                ["floor", "A floor"],
-                ["building", "The building"],
-              ] as const
-            ).map(([id, text]) => (
-              <button key={id} type="button" className={students === id ? "pill" : "pill ghost"} onClick={() => setStudents(id)}>
-                {text}
+            <>
+              <label className="note-card">
+                <textarea value={description} placeholder="Add a note" aria-label="Add a note" onChange={(event) => setDescription(event.target.value)} />
+              </label>
+              <button type="button" className="loc-card" onClick={locate}>
+                <MapPin size={16} />
+                <span>
+                  {building?.name ?? "School"} · room {room || "—"} · floor {floor}
+                  <br />
+                  <span className="tiny">{gpsNote} Tap to set the pin. Coordinates are not saved.</span>
+                </span>
               </button>
-            ))}
-          </div>
-          <div className="plan-card">
-            <FloorPlan
-              pins={[]}
-              onPickZone={(zone) => {
-                setZoneId(zone.id);
-                const hinted = ZONE_ROOM[zone.id];
-                if (hinted) {
-                  setRoom(hinted);
-                  setFloor(hinted[0]);
-                } else if (zone.floor >= 1 && zone.floor <= 3) setFloor(String(zone.floor));
-              }}
-            />
-          </div>
-          <div className="actions">
-            <button type="button" className="pill ghost" onClick={() => setStep(1)}>
-              Back
-            </button>
-            <button type="button" className="pill" disabled={description.trim().length < 8} onClick={() => { setStep(3); locate(); }}>
-              Next
-            </button>
-          </div>
-        </section>
-      ) : null}
-
-      {!sent && step === 3 ? (
-        <section className="card" data-hold>
-          <p className="tiny">{gpsNote} Coordinates are not saved.</p>
-          <svg className="minimap" viewBox="0 0 280 180" role="img" aria-label="School pin">
-            <rect width="280" height="180" fill="#f3f3f3" rx="12" />
-            {buildings.slice(0, 40).map((item) => {
-              const point = project(item.lat, item.lon);
-              if (point.x < 0 || point.x > 280 || point.y < 0 || point.y > 180) return null;
-              return <circle key={item.id} cx={point.x} cy={point.y} r="2" fill="#d0d0d0" />;
-            })}
-            {userPin ? <circle cx={userPin.x} cy={userPin.y} r="4" fill="#5b4dff" /> : null}
-            <circle cx={school.x} cy={school.y} r="6" fill="#111" />
-          </svg>
-          <p>
-            <strong>{building?.name ?? "School"}</strong>
-            <br />
-            <span className="tiny">
-              {building?.address} · room {room || "—"} · floor {floor}
-            </span>
-          </p>
-          {error ? <p className="err">{error}</p> : null}
-          <div className="actions">
-            <button type="button" className="pill ghost" onClick={() => setStep(2)}>
-              Back
-            </button>
-            <button type="button" className="pill" disabled={busy || !issueId} onClick={() => void submit()}>
-              {busy ? "Sending" : "Submit"}
-            </button>
-          </div>
-        </section>
-      ) : null}
-      {busy && !sent ? <p className="tiny">Working…</p> : null}
-    </main>
+              {showMap && building ? (
+                <svg className="minimap" viewBox="0 0 280 160" role="img" aria-label="School pin">
+                  <rect width="280" height="160" fill="#f7f7f7" rx="12" />
+                  {buildings.slice(0, 50).map((item) => {
+                    const point = project(item.lat, item.lon);
+                    if (point.x < 0 || point.x > 280 || point.y < 0 || point.y > 160) return null;
+                    return <circle key={item.id} cx={point.x} cy={point.y} r="2" fill="#ddd" />;
+                  })}
+                  <circle cx={project(building.lat, building.lon).x} cy={project(building.lat, building.lon).y} r="6" fill="#111" />
+                </svg>
+              ) : null}
+              {showMap ? (
+                <label className="note-card" style={{ padding: 10 }}>
+                  Room
+                  <input
+                    value={room}
+                    inputMode="numeric"
+                    aria-label="Room"
+                    onChange={(event) => {
+                      const next = event.target.value.replace(/\D/g, "").slice(0, 3);
+                      setRoom(next);
+                      if (/^[1-4]/.test(next)) setFloor(next[0]);
+                    }}
+                  />
+                </label>
+              ) : null}
+              <div className="fact-row">
+                <button type="button" className="fact" onClick={() => setTrade(TRADES[(TRADES.indexOf(trade) + 1) % TRADES.length])}>
+                  {trade}
+                </button>
+                <button
+                  type="button"
+                  className={`fact tier-${tier}`}
+                  onClick={() => {
+                    const order: Tier[] = ["life", "security", "health", "access", "ops", "cosmetic"];
+                    const next = order[(order.indexOf(tier) + 1) % order.length];
+                    setTier(next);
+                  }}
+                >
+                  {TIER_LABEL[tier]}
+                </button>
+                <button
+                  type="button"
+                  className="fact"
+                  onClick={() => setStudents(students === "room" ? "floor" : students === "floor" ? "building" : "room")}
+                >
+                  <Users size={14} /> {STUDENTS.find((item) => item[0] === students)?.[1]}
+                </button>
+                <button type="button" className={safety ? "fact on" : "fact"} onClick={() => setSafety((value) => !value)}>
+                  {safety ? <Shield size={14} /> : <Lock size={14} />} {safety ? "Safety risk" : "No safety flag"}
+                </button>
+              </div>
+              {label ? <p className="tiny">Detected: {label}. Sample photos are labeled. Tap a chip to change it.</p> : null}
+              {error ? <p className="err">{error}</p> : null}
+              <button className="submit-wide" type="button" disabled={busy || description.trim().length < 8 || !issueId} onClick={() => void submit()}>
+                {busy ? "Sending" : "Submit work order"}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
 function project(lat: number, lon: number) {
-  const x = ((lon - -71.19) / (-70.98 - -71.19)) * 280;
-  const y = ((42.41 - lat) / (42.41 - 42.22)) * 180;
-  return { x, y };
+  return {
+    x: ((lon - -71.19) / (-70.98 - -71.19)) * 280,
+    y: ((42.41 - lat) / (42.41 - 42.22)) * 160,
+  };
+}
+
+function frameBlob(video: HTMLVideoElement): Promise<Blob> {
+  const longest = Math.max(video.videoWidth, video.videoHeight) || 1;
+  const scale = Math.min(1, 900 / longest);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+  canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+  canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob ?? new Blob()), "image/jpeg", 0.82));
+}
+
+async function downscale(blob: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(blob);
+  const longest = Math.max(bitmap.width, bitmap.height) || 1;
+  const scale = Math.min(1, 900 / longest);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => canvas.toBlob((next) => resolve(next ?? blob), "image/jpeg", 0.82));
 }

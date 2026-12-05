@@ -55,6 +55,6 @@ export async function POST(request: Request) {
     trade: result.issue?.trade ?? null,
     tier: result.issue?.tier ?? null,
     tierLabel: result.issue ? TIER_LABEL[result.issue.tier] : null,
-    suggestedDescription: note.trim().length >= 8 ? note.trim() : result.issue?.label ?? "",
+    suggestedDescription: note.trim().length >= 8 ? note.trim() : result.description || result.issue?.label || "",
   });
 }

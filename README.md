@@ -33,7 +33,18 @@ Copy `.env.example` to `.env.local`.
 | `XAI_VISION_MODEL` | Default `grok-4.7` (image input). |
 | `QUOTE_PROVIDER` | `simulated` only. Any other value refuses to run. |
 
-With no key, bundled sample photos and filename or note rules still prefill the form. The demo does not depend on the network.
+With no key, bundled sample photos and filename or note rules still prefill the form. An unrecognized photo becomes “General repair” so the trade can be changed with one tap. The demo does not depend on the network.
+
+## Deploy on Vercel
+
+The app does not use a writable database. Seed CSVs load into memory on the server, and a report filed in the docked phone also lands in the desk through this browser (`localStorage` and a `BroadcastChannel`), so the demo does not depend on server memory.
+
+```sh
+npm install
+npm run build
+```
+
+Import the repo in Vercel and leave the framework as Next.js. No environment variables are required. Set `XAI_API_KEY` only if you want Grok to read real photos. `npm run build` succeeds with none set.
 
 ## Data and labels
 

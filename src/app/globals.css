@@ -354,6 +354,61 @@ img { max-width: 100%; display: block; }
 .track { display: flex; gap: 8px; margin-top: 12px; }
 .track span { flex: 1; text-align: center; font-size: 12px; color: var(--muted); border-top: 2px solid #e6e6e6; padding-top: 6px; }
 .track span.on { color: var(--brand); border-top-color: var(--brand); }
+.stage { display: none; }
+.sheet { background: #f2f2f2; min-height: 100%; padding: 8px 12px 18px; }
+.sheet-top { display: flex; justify-content: flex-start; margin-bottom: 8px; }
+.close-pill {
+  width: 36px; height: 36px; border-radius: 999px; background: #fff;
+  display: grid; place-items: center; color: #111;
+}
+.photo-card, .note-card, .loc-card { background: #fff; border-radius: 18px; margin-bottom: 10px; }
+.photo-card { overflow: hidden; }
+.photo-card img, .photo-card video, .photo-empty {
+  width: 100%; height: 220px; object-fit: cover; display: block; background: #fafafa; color: #b0b0b0;
+}
+.photo-empty { border: 0; }
+.photo-actions { display: flex; gap: 8px; padding: 8px 10px 0; }
+.photo-card .samples { padding: 0 10px 10px; }
+.photo-card .samples span { display: block; font-size: 9px; color: var(--muted); text-align: center; }
+.sheet-tabs { display: flex; gap: 18px; padding: 4px 4px 10px; }
+.sheet-tabs button { color: #a0a0a0; font-size: 17px; font-weight: 650; padding-bottom: 6px; }
+.sheet-tabs button.on { color: #111; box-shadow: inset 0 -2px 0 #111; }
+.note-card textarea, .note-card input {
+  width: 100%; border: 0; background: transparent; min-height: 92px; padding: 14px; resize: none; outline: none; font-size: 16px;
+}
+.note-card input { min-height: 0; }
+.loc-card {
+  width: 100%; display: flex; gap: 8px; align-items: flex-start; text-align: left; padding: 14px; color: #8d8d8d; font-size: 16px;
+}
+.fact-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.fact {
+  display: inline-flex; align-items: center; gap: 6px; background: #fff; color: #6d6d6d;
+  border-radius: 999px; padding: 8px 12px; font-size: 14px;
+}
+.fact.on, .fact.tier-life, .fact.tier-security, .fact.tier-health, .fact.tier-access, .fact.tier-ops, .fact.tier-cosmetic {
+  background: #fff;
+}
+.fact.tier-life { color: var(--life); }
+.fact.tier-security { color: var(--security); }
+.fact.tier-health { color: var(--health); }
+.fact.tier-access, .fact.tier-ops { color: var(--brand); }
+.fact.tier-cosmetic { color: var(--cosmetic); }
+.submit-wide {
+  width: 100%; background: #111; color: #fff; border-radius: 28px; padding: 14px; font-size: 16px; font-weight: 650;
+}
+.submit-wide:disabled { opacity: 0.45; }
+.report-stage { min-height: 100vh; display: grid; place-items: center; background: #fff; padding: 28px 16px; }
+.iphone {
+  width: 402px; height: 844px; max-height: calc(100vh - 48px); background: #111; border-radius: 46px;
+  padding: 12px; position: relative; box-shadow: 0 18px 50px rgba(0,0,0,0.12);
+}
+.iphone-screen { background: #fff; height: 100%; border-radius: 36px; overflow: auto; position: relative; }
+.island {
+  position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 118px; height: 32px;
+  background: #111; border-radius: 20px; z-index: 2;
+}
+.dock { width: 246px; height: 560px; flex: none; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+.iphone.docked { transform: scale(0.56); transform-origin: top center; }
 .board { display: none; }
 .board h2 { font-size: 16px; font-weight: 650; margin: 0 0 8px; }
 .board h3 { font-size: 14px; margin: 12px 0 4px; }
@@ -371,17 +426,24 @@ img { max-width: 100%; display: block; }
 .vendor { background: #fff; border-radius: 12px; padding: 8px; margin: 8px 0; }
 .queue-col, .detail-col, .plan-col { max-height: calc(100vh - 96px); overflow: auto; }
 @media (min-width: 1180px) {
+  .stage { display: flex; align-items: flex-start; gap: 8px; padding: 0 12px 24px; }
   .desk-narrow { display: none; }
   .board {
     display: grid;
-    width: min(1400px, calc(100% - 28px));
-    margin: 0 auto 28px;
-    grid-template-columns: 300px minmax(0, 1fr) 340px;
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+    grid-template-columns: 260px minmax(320px, 1fr) 300px;
     gap: 12px;
     align-items: start;
   }
 }
 @media (max-width: 800px) {
+  .report-stage { padding: 0; display: block; min-height: 100vh; }
+  .report-stage .iphone { width: 100%; height: auto; min-height: 100vh; max-height: none; border-radius: 0; padding: 0; background: transparent; box-shadow: none; }
+  .report-stage .island { display: none; }
+  .report-stage .iphone-screen { border-radius: 0; overflow: visible; height: auto; min-height: 100vh; }
   .side { display: none; }
   .tabbar { display: flex; }
   .mobile-only { display: block; }
