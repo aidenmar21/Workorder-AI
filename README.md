@@ -16,16 +16,18 @@ export XAI_API_KEY=...                        # never commit it
 
 ## Run
 ```bash
-npm run reset     # fresh state (empties var/app.db and var/uploads)
+npm run reset     # fresh state — see below
 npm start         # http://localhost:3000  (PORT to change)
 npm run demo      # optional: reset the RUNNING app and load the full demo scenario via the API
 ```
-Pages: `#/report` (staff), `#/in-house`, `#/outsourced`, `#/needs-review`, `#/wo/<id>` (job detail: estimate sources, quotes, calls, history). The footer has a "Reset demo to fresh state" button.
+`npm run reset` works whether or not the server is running. If a server is up for this `VAR_DIR` (port in `var/server.json`, or `$PORT`, default 3000), the script calls `POST /api/admin/reset` so the live database handle is closed and reopened in-process. If no server is reachable, it resets the SQLite files (`var/app.db`, `-wal`, `-shm`) and `var/uploads` directly. Do not delete `app.db` by hand while the server is running — that leaves stale data or can crash the process. The footer also has a "Reset demo to fresh state" button, which hits the same endpoint.
+
+Pages: `#/report` (staff), `#/in-house`, `#/outsourced`, `#/needs-review`, `#/wo/<id>` (job detail: estimate sources, quotes, calls, history).
 
 ## Tests (live Grok calls; each suite starts its own server on a fresh temp DB)
 ```bash
-npm run test:api   # node:test: classifier regression + 19 live-Grok API checks, includes server restart persistence
-npm run test:e2e   # Playwright headless, 10 steps with page reloads; screenshots -> /workspace/school-facilities-shots
+npm run test:api   # node:test: unit + classifier + live-Grok API checks (incl. server restart and CLI reset)
+npm run test:e2e   # Playwright headless; screenshots -> /workspace/school-facilities-shots
 ```
 
 ## Environment variables
@@ -38,19 +40,22 @@ npm run test:e2e   # Playwright headless, 10 steps with page reloads; screenshot
 | `VAR_DIR` / `DB_PATH` | `./var`, `./var/app.db` | SQLite + uploaded photos |
 | `LABOR_RATE_USD` | 95 | Assumed loaded labor rate for comparables |
 | `MIN_COMPARABLES` | 5 | Below this, the estimate shows "Insufficient data" |
+| `MAX_ESTIMATE_USD` | 1000000 | Server rejects Grok ranges whose high exceeds this |
+| `MAX_RANGE_RATIO` | 20 | Server rejects Grok ranges wider than this multiple (high/low) |
 | `TELEPHONY_PROVIDER` | `simulated` | `twilio` dials for real **only if** `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` are set |
 | `ALLOW_RESET` | on | Set `0` to disable the reset endpoint |
 
 ## Behaviour notes
-- **Dedupe:** Grok compares a new report with the open work orders in the same room and suggests linking it. Staff confirm or create a separate order.
+- **Photo required:** every report, including a second report linked to an existing work order, must include a photo. Analyze and Submit stay disabled in the UI with the message "Add a photo to continue" until a photo is attached. A note is optional. `POST /api/reports/analyze` and `POST /api/reports` reject requests with no photo. Fixture images in `tests/fixtures/` are generated drawings, not real school photos.
+- **Dedupe:** Grok compares a new report with the **open** work orders in the same room and suggests linking it. Staff confirm or create a separate order. The server rejects `link_to` unless the target is Open, in the same building and room.
 - **Routing:** Grok suggests a route and explains why. A confidence below 0.55 goes to Needs Review. Admin moves are logged and the Grok history is kept. Confirming scope re-runs routing and the estimate.
-- **Estimates:** the dataset comparables (SIMULATED in-house tickets) are nearly flat across trades, so they are treated as a floor, not a price list. Grok also gets `data/public_benchmarks.json`: public benchmark ranges per trade with source URLs (labeled **estimates, not quotes**; national/Boston homeowner or small-commercial pricing, not school contract rates). Outsourced jobs are not capped to the dataset range (mobilization/access/permit/warranty are added as explicit assumptions); in-house jobs with a matching benchmark price from it, otherwise comparables ±50%. Each estimate shows `basis` (comparables / public benchmark / mixed), `confidence`, assumptions, cited records and benchmark links. Cited IDs are checked server-side. With no comparables and no confirmed scope, or when nothing supports a range, the app shows "Insufficient data".
+- **Estimates:** the dataset comparables (SIMULATED in-house tickets) are nearly flat across trades, so they are treated as a floor, not a price list. Grok also gets `data/public_benchmarks.json`: public benchmark ranges per trade with source URLs (labeled **estimates, not quotes**; national/Boston homeowner or small-commercial pricing, not school contract rates). There is **no** server-side ±50% cap, including for outsourced jobs (mobilization, access equipment, permit and warranty are added as explicit assumptions). For in-house jobs the prompt asks Grok to price from a matching public benchmark when there is one, and otherwise to stay near the comparables' P25–P90; that ±50% guidance is prompt-only. The server accepts a range only when `low > 0`, `high >= low`, `high` is at most `$MAX_ESTIMATE_USD` (default $1,000,000) and `high/low` is at most `MAX_RANGE_RATIO` (default 20). Absurd or invalid ranges are treated as "Insufficient data". Each estimate shows `basis` (comparables / public benchmark / mixed), `confidence`, assumptions, cited records and benchmark links. Cited IDs are checked server-side. With no comparables and no confirmed scope, or when nothing supports a range, the app shows "Insufficient data".
 - **Scope:** comes only from Grok's triage (`scope_clarity`) or an admin "Confirm scope"; routing no longer flips it automatically.
 - **Admin cost override:** an admin can enter an internal cost for a job (labeled, reason logged). Ranking cost basis order: selected quote > admin cost override > Grok estimate midpoint. Grok's estimate is always kept visible. The demo uses it on the in-house comparison job (WO-0004) to pin its cost between the roof job's Grok-estimate and $4,500-quote values, so the rank swap is deterministic regardless of Grok's exact estimate.
 - **Suggested vendors:** `data/seed_vendors.json` (Boston roofing/HVAC/electrical/plumbing, from public pages) can be added to a work order by trade. They are labeled "Unverified, not called", never approved and never dialed.
 - **Ranking:** one list across In-House and Outsourced. Impact points (urgency, health/safety, asset protection, area, equity %, linked reports) are divided by the cost in $k. The cost is the selected quote, or else the midpoint of Grok's estimate. Only scoped, priced, routed jobs are ranked. Urgent unranked jobs stay listed for inspection. Admin overrides (CRITICAL > HIGH > none > LOW) sort first.
 - **Calls:** a number must be approved **for that work order**, and the server checks this. The UI shows the number and Grok's script before dialing, and dialing requires that preview token. Mode is diagnostic pricing when scope is unconfirmed and a repair quote once it is confirmed. Each call captures price, inclusions, exclusions and availability.
-- **Simulated personas** (fake numbers): `+1-555-0101` = Vendor A, $3,000, excludes access equipment. `+1-555-0102` = Vendor B, $4,500, includes it. Any other number in simulated mode gets a Grok role-played vendor, labeled SIMULATED. `+1-555-0100` is the demo "my test number". Replace it with your own in the UI.
+- **Simulated personas** (fake numbers): `+1-555-0101` = Vendor A, $3,000, excludes access equipment. `+1-555-0102` = Vendor B, $4,500, includes it. These two demo persona quotes stay in the scope-difference comparison (still labeled SIMULATED). Any other number in simulated mode, including `+1-555-0100` ("my test number"), gets a Grok role-played vendor answer tagged **Simulated test call**. Test-call quotes are excluded from the comparable comparison and cannot be selected for ranking. Replace the test number with your own in the UI if you want to try a real number (still simulated unless Twilio is configured).
 
 ## Other work in this repository
 

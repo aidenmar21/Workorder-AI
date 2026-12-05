@@ -5,6 +5,21 @@ const ds = require('./dataset');
 const CATEGORIES = ['HVAC', 'Plumbing', 'Electrical', 'Carpentry', 'Roofing', 'Grounds', 'Life safety', 'Elevator', 'Other'];
 const URGENCIES = ['Emergency', 'High', 'Normal', 'Low'];
 const MIN_COMPARABLES = Number(process.env.MIN_COMPARABLES || 5);
+// Server-side sanity bounds for Grok ranges. These are hard limits, not a ±50% cap.
+// Outsourced / public-benchmark estimates are NOT capped to the dataset band.
+const MAX_ESTIMATE_USD = Number(process.env.MAX_ESTIMATE_USD || 1_000_000);
+const MAX_RANGE_RATIO = Number(process.env.MAX_RANGE_RATIO || 20);
+
+function sanityCheckRange(low, high) {
+  if (!(Number.isFinite(low) && Number.isFinite(high) && low > 0 && high >= low))
+    return 'Grok returned an invalid range; treated as insufficient data.';
+  if (high > MAX_ESTIMATE_USD)
+    return `Grok returned an absurd high of $${Math.round(high).toLocaleString()} (over $${MAX_ESTIMATE_USD.toLocaleString()}); treated as insufficient data.`;
+  if (high / low > MAX_RANGE_RATIO)
+    return `Grok returned a range wider than ${MAX_RANGE_RATIO}× ($${Math.round(low).toLocaleString()}–$${Math.round(high).toLocaleString()}); treated as insufficient data.`;
+  return null;
+}
+
 
 async function wrap(fn, fallback) {
   try { return { data: await fn(), source: 'grok' }; }
@@ -148,7 +163,8 @@ PUBLIC HOURLY RATES: ${JSON.stringify(ds.BENCH.hourly_rates_usd.map(({ id, trade
       if (d.basis !== 'in_house_comparables' && !used.length) d.basis = hasComp ? 'in_house_comparables' : null;
       if (d.basis === 'public_benchmark' && !used.length) d.basis = null;
       if (d.basis === 'in_house_comparables' && !hasComp) d.basis = null;
-      if (!(d.low > 0 && d.high >= d.low)) { d.status = 'insufficient_data'; d.rationale = 'Grok returned an invalid range; treated as insufficient data.'; d.low = d.high = null; }
+      const bad = sanityCheckRange(d.low, d.high);
+      if (bad) { d.status = 'insufficient_data'; d.rationale = bad; d.low = d.high = null; }
       else if (!d.basis) { d.status = 'insufficient_data'; d.rationale = 'Grok returned a range with no supporting comparables or benchmark; treated as insufficient data. ' + (d.rationale || ''); d.low = d.high = null; }
       else d.status = 'estimated';
       if (!['low', 'medium', 'high'].includes(d.confidence)) d.confidence = 'low';
@@ -201,4 +217,4 @@ Return ONLY a JSON array: [{"name": "...", "phone": "...", "address": "...", "se
   }
 }
 
-module.exports = { heuristicCategory, analyzeReport, findDuplicate, route, estimate, callScript, simulateVendor, vendorSearch, callMode, CATEGORIES, URGENCIES };
+module.exports = { heuristicCategory, sanityCheckRange, MAX_ESTIMATE_USD, MAX_RANGE_RATIO, analyzeReport, findDuplicate, route, estimate, callScript, simulateVendor, vendorSearch, callMode, CATEGORIES, URGENCIES };

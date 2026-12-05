@@ -28,17 +28,17 @@ async function callNumber(wo, number, label, kind = 'manual') {
   let a = await api.analyze('204', n, path.join(FIX, 'leak_room204.jpg'));
   const leak = (await submit(a, '204', n)).work_order; log(`Leak report -> ${leak.id} (${leak.route})`);
   n = "Ceiling in 204 is leaking again after last night's rain, the brown stain over the windows is bigger.";
-  a = await api.analyze('204', n);
+  a = await api.analyze('204', n, path.join(FIX, 'leak_room204.jpg'));
   const r2 = await submit(a, '204', n, { link_to: a.duplicate.match_id }); log(`2nd leak report linked=${r2.linked} -> ${r2.work_order.id}`);
   n = 'The light fixture over the back row of desks is out; that part of the room is dark.';
   a = await api.analyze('204', n, path.join(FIX, 'light_out_room204.jpg'));
   const light = (await submit(a, '204', n)).work_order; log(`Light report -> ${light.id} (${light.route})`);
   n = 'Strange sweet chemical smell in the room since this morning, no idea where it is coming from.';
-  a = await api.analyze('313', n);
+  a = await api.analyze('313', n, path.join(FIX, 'leak_room204.jpg'));
   const odor = (await submit(a, '313', n)).work_order; log(`Odor report -> ${odor.id} (${odor.route})`);
   // In-house comparison job (scope is no longer auto-flipped; confirm it as admin if Grok's triage left it unclear)
   n = 'Six fluorescent fixtures in the corridor outside room 208 are out; the whole corridor is dark.';
-  a = await api.analyze('208', n);
+  a = await api.analyze('208', n, path.join(FIX, 'light_out_room204.jpg'));
   let cmp = (await submit(a, '208', n)).work_order; log(`Corridor lights report -> ${cmp.id} (${cmp.route})`);
   if (!['clear', 'confirmed'].includes(cmp.scope_status)) cmp = (await api.post(`/api/workorders/${cmp.id}/scope`, { scope_notes: 'Replace lamps and failed ballasts on six corridor fixtures.' })).body;
   let lw = (await api.get(`/api/workorders/${light.id}`)).body;

@@ -17,6 +17,19 @@ async function submit(a, room, note, extra = {}) {
     final: { title: a.analysis.title, description: a.analysis.description, category: a.analysis.category, urgency: a.analysis.urgency, ...(extra.final || {}) }, link_to: extra.link_to || null })).body;
 }
 
+check('API rejects analyze and submit without a photo', async () => {
+  const fd = new FormData();
+  fd.append('building_id', 'BPS-049'); fd.append('room', '204'); fd.append('note', 'ceiling drip');
+  const r1 = await fetch(srv.base + '/api/reports/analyze', { method: 'POST', body: fd });
+  const j1 = await r1.json();
+  assert.equal(r1.status, 400);
+  assert.match(j1.error, /photo is required/i);
+  const r2 = await api.post('/api/reports', { building_id: 'BPS-049', room: '204', note: 'ceiling drip',
+    final: { title: 'Leak', description: 'drip', category: 'Roofing' } });
+  assert.equal(r2.status, 400);
+  assert.match(r2.body.error, /photo is required/i);
+});
+
 check('Report with photo+note: Grok drafts editable description/category; staff edit is kept', async () => {
   const note = 'Water is dripping from the ceiling near the windows, tiles are stained and there is a bucket on the floor.';
   const a = await api.analyze('204', note, path.join(FIX, 'leak_room204.jpg'));
@@ -36,7 +49,7 @@ check('Report with photo+note: Grok drafts editable description/category; staff 
 
 check('Second report of the same Room 204 leak is linked to the same work order', async () => {
   const note = 'Ceiling in 204 is leaking again after last night\'s rain, the brown stain over the windows is bigger.';
-  const a = await api.analyze('204', note);
+  const a = await api.analyze('204', note, path.join(FIX, 'leak_room204.jpg'));
   assert.equal(a.duplicate.match_id, S.leak, 'Grok did not suggest linking: ' + JSON.stringify(a.duplicate));
   const r = await submit(a, '204', note, { link_to: a.duplicate.match_id });
   assert.equal(r.linked, true); assert.equal(r.work_order.id, S.leak);
@@ -44,6 +57,25 @@ check('Second report of the same Room 204 leak is linked to the same work order'
   assert.equal(d.reports.length, 2);
   assert.ok(d.events.some(e => e.type === 'report_linked'));
 });
+
+check('Cannot link a report to a closed work order (issue #5)', async () => {
+  const note = 'A different ceiling stain in room 201, not the 204 leak.';
+  const a = await api.analyze('201', note, path.join(FIX, 'leak_room204.jpg'));
+  const r = await submit(a, '201', note);
+  const id = r.work_order.id;
+  const closed = await api.post(`/api/workorders/${id}/close`, {});
+  assert.equal(closed.status, 200);
+  assert.equal(closed.body.status, 'Closed');
+  const a2 = await api.analyze('201', 'Same stain is worse.', path.join(FIX, 'leak_room204.jpg'));
+  const bad = await api.post('/api/reports', { building_id: 'BPS-049', room: '201', note: 'Same stain is worse.',
+    photo: a2.photo, analysis: a2.analysis, analysis_source: a2.analysis_source,
+    final: { title: a2.analysis.title, description: a2.analysis.description, category: a2.analysis.category }, link_to: id });
+  assert.equal(bad.status, 400);
+  assert.match(bad.body.error, /closed work order/i);
+  // Candidates on analyze should also omit the closed WO
+  assert.ok(!(a2.candidates || []).some(c => c.id === id));
+});
+
 
 check('Broken light in Room 204 creates a separate work order', async () => {
   const note = 'The light fixture over the back row of desks is out; that part of the room is dark.';
@@ -82,7 +114,7 @@ check('Routing prompt no longer makes the unsupported "~19,000 in-house tickets"
 
 check('Unclear job goes to Needs Review and shows Insufficient data', async () => {
   const note = 'Strange sweet chemical smell in the room since this morning, no idea where it is coming from.';
-  const a = await api.analyze('313', note);
+  const a = await api.analyze('313', note, path.join(FIX, 'leak_room204.jpg'));
   const r = await submit(a, '313', note);
   S.odor = r.work_order.id;
   const d = (await api.get('/api/workorders/' + S.odor)).body;
@@ -134,7 +166,7 @@ check('Seed vendor suggestions are labeled unverified, never approved, never cal
 
 check('In-house comparison job (corridor lights) is created and routed In-House', async () => {
   const note = 'Six fluorescent fixtures in the corridor outside room 208 are out; the whole corridor is dark.';
-  const a = await api.analyze('208', note);
+  const a = await api.analyze('208', note, path.join(FIX, 'light_out_room204.jpg'));
   const r = await submit(a, '208', note); S.cmp = r.work_order.id;
   let d = (await api.get('/api/workorders/' + S.cmp)).body;
   assert.equal(d.route, 'in_house', d.route_reason);
@@ -212,6 +244,33 @@ check('$3,000 quote excluding access equipment vs $4,500 including it: scope dif
   assert.equal(ra.complete, false); assert.ok(ra.flags.some(f => /EXCLUDES/.test(f)));
   assert.equal(rb.complete, true); assert.match(d.comparison.summary, /not an apples-to-apples/);
   S.qb = qb.id;
+});
+
+check('A roleplayed test-number quote is labeled and excluded from the comparable comparison', async () => {
+  const d0 = (await api.get('/api/workorders/' + S.leak)).body;
+  assert.equal(d0.comparison.scope_difference, true);
+  let d = (await api.get('/api/workorders/' + S.leak)).body;
+  let p = d.phones.find(x => x.number === '+15550100');
+  if (!p) {
+    d = (await api.post(`/api/workorders/${S.leak}/phones`, { number: '+1-555-0100', label: 'My test number', kind: 'my_test' })).body;
+    p = d.phones.find(x => x.number === '+15550100');
+  }
+  await api.post(`/api/workorders/${S.leak}/phones/${p.id}/approve`, { approved: true });
+  const pv = (await api.post(`/api/workorders/${S.leak}/calls/preview`, { phone_id: p.id })).body;
+  const c = (await api.post(`/api/workorders/${S.leak}/calls`, { phone_id: p.id, preview_id: pv.preview_id, token: pv.token })).body;
+  d = c.detail;
+  const testQ = d.quotes.find(q => q.test_call || q.number === '+15550100' || q.source === 'simulated_call_grok_roleplay');
+  assert.ok(testQ, 'expected a test-call quote');
+  const row = d.comparison.rows.find(r => r.quote_id === testQ.id);
+  assert.equal(row.test_call, true);
+  assert.equal(row.in_comparison, false);
+  assert.equal(row.complete, false);
+  assert.equal(d.quotes.filter(q => q.price === 3000 || q.price === 4500).length, 2);
+  assert.equal(d.comparison.scope_difference, true);
+  const sel = await api.post(`/api/workorders/${S.leak}/quotes/${testQ.id}/select`);
+  assert.equal(sel.status, 400);
+  assert.match(sel.body.error, /not comparables|test-call/i);
+  assert.ok(d.comparison.rows.find(r => r.price === 4500 && r.complete));
 });
 
 check('Selecting the complete $4,500 quote updates the shared ranking vs the in-house comparison job; Grok estimate stays visible', async () => {

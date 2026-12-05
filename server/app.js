@@ -54,7 +54,7 @@ app.post('/api/reports/analyze', upload.single('photo'), ah(async (req, res) => 
   const building = ds.buildingInfo(building_id);
   if (!building || !room) return res.status(400).json({ error: 'building_id and room required' });
   if (!Object.values(ds.floorMap(building_id).floors).flat().includes(String(room))) return res.status(400).json({ error: `Room ${room} is not on the ${building.name} floor map` });
-  if (!note && !req.file) return res.status(400).json({ error: 'Add a note or a photo' });
+  if (!req.file) return res.status(400).json({ error: 'A photo is required to continue' });
   let photo = null, dataUrl = null;
   if (req.file) {
     const ext = (req.file.mimetype.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
@@ -71,12 +71,17 @@ app.post('/api/reports/analyze', upload.single('photo'), ah(async (req, res) => 
 app.post('/api/reports', ah(async (req, res) => {
   const { building_id, room, note, photo, analysis = {}, analysis_source, final, link_to, reporter = 'Staff' } = req.body;
   if (!final || !final.description || !final.category) return res.status(400).json({ error: 'final description and category required' });
+  const photoName = photo ? path.basename(String(photo)) : '';
+  if (!photoName || !fs.existsSync(path.join(dbm.UPLOAD_DIR, photoName))) {
+    return res.status(400).json({ error: 'A photo is required to submit a report (including when linking to an existing work order)' });
+  }
   const edited = (final.description !== analysis.description || final.category !== analysis.category) ? 1 : 0;
   const insReport = wo_id => db().prepare(`INSERT INTO reports (wo_id,building_id,room,reporter,note,photo,grok_description,grok_category,final_description,final_category,edited,grok_source,created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(wo_id, building_id, room, reporter, note || '', photo || null, analysis.description || null, analysis.category || null, final.description, final.category, edited, analysis_source || 'grok', now()).lastInsertRowid;
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(wo_id, building_id, room, reporter, note || '', photoName, analysis.description || null, analysis.category || null, final.description, final.category, edited, analysis_source || 'grok', now()).lastInsertRowid;
   if (link_to) {
     const wo = getWO(link_to);
     if (!wo || wo.room !== room || wo.building_id !== building_id) return res.status(400).json({ error: 'Can only link to an open work order in the same room' });
+    if (wo.status !== 'Open') return res.status(400).json({ error: 'Cannot link to a closed work order' });
     const rid = insReport(wo.id);
     event(wo.id, 'report_linked', `Staff report #${rid} linked as the same issue`, { report_id: rid, description: final.description }, reporter);
     touch(wo.id, {});
@@ -120,29 +125,44 @@ async function doEstimate(id) {
 }
 
 // ---------- work orders ----------
+// Role-played / "my test number" quotes are labeled and are not treated as real comparables.
+// Demo persona quotes (simulated_call_persona, +1-555-0101 / +1-555-0102) stay in the comparison.
+function isTestCallQuote(q) {
+  const src = q.source || '';
+  const num = tel.normalize(q.number);
+  return src === 'simulated_call_grok_roleplay' || num === '+15550100' || q.kind === 'my_test' || q.test_call === true;
+}
+function listify(v) { return Array.isArray(v) ? v : J(v, []); }
+
 function quoteComparison(wo, quotes) {
-  const required = J(wo.required_items, []);
+  const required = listify(wo.required_items);
   const groups = [/access|lift|scaffold|crane|boom/i, /permit/i, /disposal|debris|dumpster/i, /warrant/i, /ceiling tile/i];
   const keyOf = item => groups.find(g => g.test(item)) || new RegExp(item.split(/\W+/).filter(w => w.length > 4).slice(0, 2).join('|') || item, 'i');
   const rows = quotes.map(q => {
-    const inc = J(q.inclusions, []), exc = J(q.exclusions, []);
+    const test_call = isTestCallQuote(q);
+    const inc = listify(q.inclusions), exc = listify(q.exclusions);
     const items = required.map(item => {
       const k = keyOf(item);
       const excluded = exc.some(x => k.test(x)), included = inc.some(x => k.test(x));
       return { item, status: excluded ? 'excluded' : included ? 'included' : 'not_mentioned' };
     });
-    const complete = items.every(i => i.status === 'included');
-    return { quote_id: q.id, vendor_name: q.vendor_name, price: q.price, items, complete,
-      flags: items.filter(i => i.status !== 'included').map(i => `${i.status === 'excluded' ? 'EXCLUDES' : 'Does not mention'} required item: ${i.item}`) };
+    const complete = !test_call && items.every(i => i.status === 'included');
+    const flags = test_call
+      ? ['Simulated test call — not a comparable quote']
+      : items.filter(i => i.status !== 'included').map(i => `${i.status === 'excluded' ? 'EXCLUDES' : 'Does not mention'} required item: ${i.item}`);
+    return { quote_id: q.id, vendor_name: q.vendor_name, price: q.price, items, complete, test_call, in_comparison: !test_call, flags };
   });
-  const differ = rows.length > 1 && required.some((_, idx) => new Set(rows.map(r => r.items[idx].status)).size > 1);
+  const comparable = rows.filter(r => r.in_comparison);
+  const differ = comparable.length > 1 && required.some((_, idx) => new Set(comparable.map(r => r.items[idx].status)).size > 1);
   let summary = null;
   if (differ) {
-    const cheapest = [...rows].sort((a, b) => a.price - b.price)[0];
-    const completeRows = rows.filter(r => r.complete);
+    const cheapest = [...comparable].sort((a, b) => a.price - b.price)[0];
+    const completeRows = comparable.filter(r => r.complete);
     summary = `Quotes do not cover the same required items. ${cheapest.complete ? '' : `The lowest price ($${cheapest.price.toLocaleString()}, ${cheapest.vendor_name}) ${cheapest.flags.join('; ')} — it is not an apples-to-apples price.`}${completeRows.length ? ` Complete quote(s): ${completeRows.map(r => `$${r.price.toLocaleString()} ${r.vendor_name}`).join(', ')}.` : ''}`;
   }
-  return { required_items: required, rows, scope_difference: differ, summary, method: 'Rule-based keyword check of each quote\'s inclusions/exclusions against the required items Grok identified for this job.' };
+  const nTest = rows.filter(r => r.test_call).length;
+  const method = 'Rule-based keyword check of each quote\'s inclusions/exclusions against the required items Grok identified for this job. Simulated test-call and Grok role-play quotes are tagged and excluded from the comparison (demo persona quotes at +1-555-0101 / +1-555-0102 remain in it).';
+  return { required_items: required, rows, scope_difference: differ, summary, method, test_call_count: nTest };
 }
 
 function detail(id) {
@@ -156,7 +176,7 @@ function detail(id) {
     events: db().prepare('SELECT * FROM events WHERE wo_id=? ORDER BY id').all(id).map(e => ({ ...e, detail: J(e.detail, {}) })),
     phones: db().prepare('SELECT * FROM phones WHERE wo_id=? ORDER BY id').all(id),
     calls: db().prepare("SELECT * FROM calls WHERE wo_id=? AND status!='previewed' ORDER BY id").all(id).map(c => ({ ...c, script: J(c.script, null), transcript: J(c.transcript, null) })),
-    quotes: quotes.map(q => ({ ...q, inclusions: J(q.inclusions, []), exclusions: J(q.exclusions, []) })),
+    quotes: quotes.map(q => ({ ...q, inclusions: listify(q.inclusions), exclusions: listify(q.exclusions), test_call: isTestCallQuote(q) })),
     comparison: quoteComparison(wo, quotes),
     rank: rk.ranked.find(r => r.id === id) || null, unranked: rk.unranked.find(r => r.id === id) || null,
     call_mode: ai.callMode(wo),
@@ -323,11 +343,20 @@ app.post('/api/workorders/:id/calls', ah(async (req, res) => {
 app.post('/api/workorders/:id/quotes/:qid/select', (req, res) => {
   const wo = getWO(req.params.id); const q = db().prepare('SELECT * FROM quotes WHERE id=? AND wo_id=?').get(req.params.qid, req.params.id);
   if (!wo || !q) return res.status(404).json({ error: 'not found' });
+  if (isTestCallQuote(q)) return res.status(400).json({ error: 'Simulated test-call quotes are not comparables and cannot be selected for ranking.' });
   const before = ranking.compute(db()).ranked.map(r => ({ id: r.id, rank: r.rank }));
   touch(wo.id, { selected_quote_id: q.id });
   const after = ranking.compute(db()).ranked.map(r => ({ id: r.id, rank: r.rank }));
   const b = before.find(r => r.id === wo.id)?.rank ?? null, a = after.find(r => r.id === wo.id)?.rank ?? null;
   event(wo.id, 'quote_selected', `Selected quote $${q.price.toLocaleString()} from ${q.vendor_name} — overall rank ${b ?? 'unranked'} → ${a ?? 'unranked'} (Grok's original estimate kept)`, { quote_id: q.id, before, after }, 'Admin');
+  res.json(detail(wo.id));
+});
+
+app.post('/api/workorders/:id/close', (req, res) => {
+  const wo = getWO(req.params.id); if (!wo) return res.status(404).json({ error: 'not found' });
+  if (wo.status === 'Closed') return res.status(400).json({ error: 'already closed' });
+  touch(wo.id, { status: 'Closed' });
+  event(wo.id, 'closed', 'Work order closed', {}, req.body.actor || 'Admin');
   res.json(detail(wo.id));
 });
 
@@ -341,6 +370,19 @@ app.get(/^(?!\/api).*/, (req, res) => res.sendFile(path.join(__dirname, '..', 'p
 if (require.main === module) {
   dbm.get();
   const port = Number(process.env.PORT || 3000);
-  app.listen(port, '0.0.0.0', () => console.log(`School facilities app on http://localhost:${port} (grok ${grok.available() ? 'configured' : 'NOT configured'}, telephony ${tel.providerName()})`));
+  const infoPath = path.join(dbm.VAR_DIR, 'server.json');
+  const server = app.listen(port, '0.0.0.0', () => {
+    fs.writeFileSync(infoPath, JSON.stringify({ pid: process.pid, port, db: dbm.DB_PATH }));
+    console.log(`School facilities app on http://localhost:${port} (grok ${grok.available() ? 'configured' : 'NOT configured'}, telephony ${tel.providerName()})`);
+  });
+  const shutdown = () => {
+    try { if (fs.existsSync(infoPath)) fs.rmSync(infoPath); } catch {}
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 2000).unref();
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 module.exports = app;
+module.exports.isTestCallQuote = isTestCallQuote;
+module.exports.quoteComparison = quoteComparison;

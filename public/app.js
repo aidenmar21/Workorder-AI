@@ -36,24 +36,27 @@ async function loadStatus() {
 }
 
 // ---------------- router ----------------
+let renderSeq = 0;
 async function render() {
+  const seq = ++renderSeq;
   const h = location.hash.replace(/^#\/?/, '') || 'report';
   const [page, arg] = h.split('/');
   $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === page));
   const app = $('#app');
   try {
-    if (page === 'report') await renderReport(app);
+    if (page === 'report') await renderReport(app, seq);
     else if (PAGE_ROUTE[page]) await renderAdmin(app, PAGE_ROUTE[page]);
     else if (page === 'wo') await renderWO(app, arg);
     else app.innerHTML = '<p>Not found</p>';
-  } catch (e) { app.innerHTML = `<div class="flag">Error: ${esc(e.message)}</div>`; }
+  } catch (e) { if (seq === renderSeq) app.innerHTML = `<div class="flag">Error: ${esc(e.message)}</div>`; }
 }
 window.addEventListener('hashchange', render);
 
 // ---------------- staff reporting ----------------
-const RS = { building: 'BPS-049', floor: '2', room: null, analysis: null };
-async function renderReport(app) {
+const RS = { building: 'BPS-049', floor: '2', room: null, analysis: null, photo: null };
+async function renderReport(app, seq) {
   const [buildings, map] = await Promise.all([api('GET', '/api/buildings'), api('GET', `/api/buildings/${RS.building}/map`)]);
+  if (seq && seq !== renderSeq) return;
   if (!map.floors[RS.floor]) RS.floor = Object.keys(map.floors)[0];
   const openByRoom = {}; for (const w of map.open_work_orders) (openByRoom[w.room] ||= []).push(w);
   const rooms = map.floors[RS.floor] || [];
@@ -61,7 +64,7 @@ async function renderReport(app) {
   const btn = r => `<button class="room ${RS.room === r ? 'selected' : ''}" data-room="${r}" data-testid="room-${r}" title="Room ${r}">${r}${openByRoom[r] ? '<span class="dot" title="open work order"></span>' : ''}</button>`;
   app.innerHTML = `
   <h1>Report a facilities issue</h1>
-  <p class="muted">Pick the room on the floor map, add a photo or a note, then review Grok's description before you submit.</p>
+  <p class="muted">Pick the room on the floor map, attach a photo (required), and optionally add a note, then review Grok's description before you submit.</p>
   <div class="grid2">
     <div class="card">
       <div class="row"><label style="margin:0">Building</label>
@@ -75,15 +78,18 @@ async function renderReport(app) {
       </div>
       <p class="muted" style="font-size:12px">${esc(map.note)} <span class="dot-legend">Red dot = open work order.</span></p>
       ${RS.room ? `<div data-testid="room-panel"><h3>Room ${RS.room}</h3>
-        ${(openByRoom[RS.room] || []).map(w => `<div>Open: <a href="#/wo/${w.id}">${w.id}</a> ${esc(w.title)} ${routeTag(w.route)}</div>`).join('') || '<div class="muted">No open work orders in this room.</div>'}
+        <div data-testid="room-open-wos">${openWoHtml(openByRoom[RS.room] || [])}</div>
         <div class="muted" style="margin-top:6px">Past tickets ${SIM}: ${(map.history[RS.room] || []).map(h => `${esc(h.date)} ${esc(h.description)} (${esc(h.status)})`).join(' · ') || 'none'}</div></div>` : ''}
     </div>
     <div class="card" id="report-form">
       <h3>${RS.room ? `New report for Room ${RS.room}` : 'Select a room on the map'}</h3>
-      <label for="note">Note</label><textarea id="note" data-testid="note" placeholder="What's wrong? e.g. water dripping from the ceiling" ${RS.room ? '' : 'disabled'}></textarea>
-      <label for="photo">Photo (optional)</label><input type="file" id="photo" accept="image/*" data-testid="photo" ${RS.room ? '' : 'disabled'}>
+      <label for="note">Note (optional)</label><textarea id="note" data-testid="note" placeholder="What's wrong? e.g. water dripping from the ceiling" ${RS.room ? '' : 'disabled'}></textarea>
+      <label for="photo">Photo (required)</label>
+      <p class="muted" style="margin:0 0 4px;font-size:12px">A photo is required to analyze or submit, including when linking a report to an existing work order. A note is optional. Demo fixture photos are generated images, not real school photos.</p>
+      <input type="file" id="photo" accept="image/*" data-testid="photo" ${RS.room ? '' : 'disabled'}>
       <div id="photo-preview"></div>
-      <div class="row" style="margin-top:10px"><button id="analyze" data-testid="analyze" ${RS.room ? '' : 'disabled'}>Analyze with Grok</button></div>
+      ${RS.room ? '<p class="flag" id="photo-needed" data-testid="photo-needed">Add a photo to continue</p>' : ''}
+      <div class="row" style="margin-top:10px"><button id="analyze" data-testid="analyze" disabled>Analyze with Grok</button></div>
       <div id="review"></div>
     </div>
   </div>`;
@@ -91,10 +97,23 @@ async function renderReport(app) {
   $$('[data-floor]').forEach(b => b.onclick = () => { RS.floor = b.dataset.floor; render(); });
   $$('.room').forEach(b => b.onclick = () => { RS.room = b.dataset.room; render(); });
   if (!RS.room) return;
-  $('#photo').onchange = e => { const f = e.target.files[0]; $('#photo-preview').innerHTML = f ? `<img class="photo-thumb" src="${URL.createObjectURL(f)}">` : ''; };
+  const gatePhoto = () => {
+    const file = ($('#photo') && $('#photo').files[0]) || RS.photo;
+    const has = !!file;
+    const btn = $('#analyze'); if (btn) btn.disabled = !has;
+    const msg = $('#photo-needed'); if (msg) msg.classList.toggle('hidden', has);
+    const prev = $('#photo-preview');
+    if (prev && file && !prev.querySelector('img')) prev.innerHTML = `<img class="photo-thumb" src="${URL.createObjectURL(file)}">`;
+  };
+  const onPhoto = () => { RS.photo = ($('#photo') && $('#photo').files[0]) || RS.photo; const f = RS.photo; const prev = $('#photo-preview'); if (prev) prev.innerHTML = f ? `<img class="photo-thumb" src="${URL.createObjectURL(f)}">` : ''; gatePhoto(); };
+  const photoEl = $('#photo');
+  if (photoEl) { photoEl.addEventListener('change', onPhoto); photoEl.addEventListener('input', onPhoto); }
+  gatePhoto();
   $('#analyze').onclick = e => busy(e.currentTarget, async () => {
+    const file = ($('#photo') && $('#photo').files[0]) || RS.photo;
+    if (!file) { toast('Add a photo to continue', true); return; }
     const fd = new FormData(); fd.append('building_id', RS.building); fd.append('room', RS.room); fd.append('note', $('#note').value);
-    if ($('#photo').files[0]) fd.append('photo', $('#photo').files[0]);
+    fd.append('photo', file);
     const r = await api('POST', '/api/reports/analyze', fd, true);
     RS.analysis = { ...r, note: $('#note').value };
     renderReview();
@@ -124,12 +143,33 @@ function renderReview() {
     const res = await api('POST', '/api/reports', { building_id: RS.building, room: RS.room, note: r.note, photo: r.photo, analysis: a, analysis_source: r.analysis_source,
       final: { title: $('#f-title').value, description: $('#f-desc').value, category: $('#f-cat').value, urgency: $('#f-urg').value }, link_to: link });
     const wo = res.work_order;
+    renderSeq++; // drop any in-flight page paint that would overwrite this update
+    // Update the room panel synchronously from the response so it is current before the success banner appears.
+    refreshRoomAfterSubmit({ open_work_orders: [wo] }, wo);
     $('#review').innerHTML = `<div class="okbox" data-testid="submit-ok">${res.linked ? `Report linked to existing work order <a href="#/wo/${wo.id}" data-testid="result-wo">${wo.id}</a>.` : `Created work order <a href="#/wo/${wo.id}" data-testid="result-wo">${wo.id}</a>. Grok sent it to ${routeTag(wo.route)}`}</div>`;
     $('#note').value = ''; $('#photo').value = ''; $('#photo-preview').innerHTML = '';
-    RS.analysis = null;
-    const m = await api('GET', `/api/buildings/${RS.building}/map`);
-    const btn = $(`.room[data-room="${RS.room}"]`); if (btn && !btn.querySelector('.dot') && m.open_work_orders.some(w => w.room === RS.room)) btn.insertAdjacentHTML('beforeend', '<span class="dot"></span>');
+    RS.analysis = null; RS.photo = null;
+    gatePhoto();
+    api('GET', `/api/buildings/${RS.building}/map`).then(m => refreshRoomAfterSubmit(m, wo)).catch(() => {});
   });
+}
+function openWoHtml(list) {
+  return list.length
+    ? list.map(w => `<div data-open-wo="${esc(w.id)}">Open: <a href="#/wo/${w.id}">${w.id}</a> ${esc(w.title)} ${routeTag(w.route)}</div>`).join('')
+    : '<div class="muted">No open work orders in this room.</div>';
+}
+function refreshRoomAfterSubmit(map, extra) {
+  const sameRoom = w => w && w.id && (w.room == null || String(w.room) === String(RS.room)) && w.status !== 'Closed';
+  const box = $('[data-testid=room-open-wos]');
+  const fromDom = box ? [...box.querySelectorAll('[data-open-wo]')].map(el => ({ id: el.getAttribute('data-open-wo'), room: RS.room, title: (el.textContent || '').replace(/^Open:\s*\S+\s*/, '').trim() })) : [];
+  const byId = {};
+  for (const w of [...fromDom, ...(map.open_work_orders || []), extra]) {
+    if (sameRoom(w)) byId[w.id] = Object.assign({}, byId[w.id], w);
+  }
+  const open = Object.values(byId);
+  if (box) box.innerHTML = openWoHtml(open);
+  const btn = $(`.room[data-room="${RS.room}"]`);
+  if (btn && open.length && !btn.querySelector('.dot')) btn.insertAdjacentHTML('beforeend', '<span class="dot"></span>');
 }
 
 // ---------------- admin pages ----------------
@@ -269,11 +309,11 @@ async function renderWO(app, id) {
       ${d.quotes.length ? `<div class="card" style="margin-top:4px" id="quotes-card" data-testid="quotes-card"><h2 style="margin-top:0">Quotes for ${d.id}</h2>
         ${d.comparison.scope_difference ? `<div class="flag" data-testid="scope-flag"><b>⚠ Scope difference.</b> ${esc(d.comparison.summary)}</div>` : ''}
         <table data-testid="quotes"><tr><th>Vendor</th><th>Price</th><th>Includes</th><th>Excludes</th><th>Availability</th><th>Required items</th><th></th></tr>
-        ${d.quotes.map(q => { const row = d.comparison.rows.find(r => r.quote_id === q.id); return `<tr data-quote="${q.price}">
-          <td>${esc(q.vendor_name)} ${q.simulated ? SIM : ''}<div class="muted">${q.quote_type === 'diagnostic' ? 'Diagnostic price' : 'Repair quote'}</div></td><td><b>${money(q.price)}</b></td>
+        ${d.quotes.map(q => { const row = d.comparison.rows.find(r => r.quote_id === q.id); const test = q.test_call || row?.test_call; return `<tr data-quote="${q.price}" data-test-call="${test ? '1' : '0'}">
+          <td>${esc(q.vendor_name)} ${q.simulated ? SIM : ''}${test ? '<span class="tag sim" data-testid="test-call-tag">Simulated test call</span>' : ''}<div class="muted">${q.quote_type === 'diagnostic' ? 'Diagnostic price' : 'Repair quote'}</div></td><td><b>${money(q.price)}</b></td>
           <td>${q.inclusions.map(esc).join('<br>')}</td><td>${q.exclusions.map(esc).join('<br>')}</td><td>${esc(q.availability)}</td>
-          <td>${row.items.map(i => `<span class="tag ${i.status === 'included' ? 'ok' : 'bad'}">${i.status === 'included' ? '✓' : i.status === 'excluded' ? '✗ excludes' : '? not mentioned'} ${esc(i.item)}</span>`).join('') || '<span class="muted">none set</span>'}</td>
-          <td>${d.selected_quote_id === q.id ? '<span class="tag ok">Selected</span>' : `<button class="small" data-select="${q.id}" data-testid="select-quote-${q.price}">Select</button>`}</td></tr>`; }).join('')}</table>
+          <td>${test ? '<span class="tag sim">Not a comparable</span>' : (row.items.map(i => `<span class="tag ${i.status === 'included' ? 'ok' : 'bad'}">${i.status === 'included' ? '✓' : i.status === 'excluded' ? '✗ excludes' : '? not mentioned'} ${esc(i.item)}</span>`).join('') || '<span class="muted">none set</span>')}</td>
+          <td>${d.selected_quote_id === q.id ? '<span class="tag ok">Selected</span>' : test ? '<span class="muted">Cannot select</span>' : `<button class="small" data-select="${q.id}" data-testid="select-quote-${q.price}">Select</button>`}</td></tr>`; }).join('')}</table>
         <p class="muted" style="font-size:12px">${esc(d.comparison.method)}</p></div>` : ''}`;
   const reload = () => renderWO(app, id);
   $('#save-req').onclick = ev => busy(ev.currentTarget, async () => { await api('POST', `/api/workorders/${id}/required-items`, { items: $('#req-items').value.split('\n') }); toast('Saved'); reload(); });

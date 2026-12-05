@@ -53,4 +53,4 @@ function reset() {
   open();
   get().prepare('INSERT INTO meta (k,v) VALUES (?,?)').run('seeded_at', new Date().toISOString());
 }
-module.exports = { get, reset, DB_PATH, UPLOAD_DIR };
+module.exports = { get, reset, DB_PATH, UPLOAD_DIR, VAR_DIR };

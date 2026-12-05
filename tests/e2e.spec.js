@@ -11,12 +11,14 @@ test.describe.configure({ mode: 'serial' });
 const S = {};
 
 async function report(page, floor, room, note, photo) {
+  if (!photo) throw new Error('a photo is required');
   await page.goto('/#/report');
   await page.getByTestId(`floor-${floor}`).click();
   await page.getByTestId(`room-${room}`).click();
   await expect(page.getByTestId('room-panel')).toContainText(`Room ${room}`);
   await page.getByTestId('note').fill(note);
-  if (photo) await page.getByTestId('photo').setInputFiles(path.join(FIX, photo));
+  await page.getByTestId('photo').setInputFiles(path.join(FIX, photo));
+  await expect(page.getByTestId('analyze')).toBeEnabled();
   await page.getByTestId('analyze').click();
   await expect(page.getByTestId('f-desc')).toBeVisible();
 }
@@ -42,13 +44,28 @@ async function overallRanks(page) {
 }
 
 test('1. Staff report on clickable floor map with photo; Grok description is editable', async ({ page }) => {
+  await page.goto('/#/report');
+  await page.getByTestId('floor-2').click();
+  await page.getByTestId('room-204').click();
+  await expect(page.getByTestId('analyze')).toBeDisabled();
+  await expect(page.getByTestId('photo-needed')).toBeVisible();
+  await expect(page.getByTestId('photo-needed')).toHaveText('Add a photo to continue');
+  await page.getByTestId('note').fill('A note alone is not enough.');
+  await expect(page.getByTestId('analyze')).toBeDisabled();
+  await page.getByTestId('photo').setInputFiles(path.join(FIX, 'leak_room204.jpg'));
+  await expect(page.getByTestId('analyze')).toBeEnabled();
+  await expect(page.getByTestId('photo-needed')).toBeHidden();
+
   await report(page, 2, 204, 'Water is dripping from the ceiling near the windows, tiles are stained and there is a bucket on the floor.', 'leak_room204.jpg');
-  await expect(page.getByTestId('f-cat')).toHaveValue('Roofing');
+  // Staff confirm the trade: water through a classroom ceiling is Roofing (Grok may draft Plumbing).
+  await page.getByTestId('f-cat').selectOption('Roofing');
   const desc = await page.getByTestId('f-desc').inputValue();
   expect(desc).toMatch(/Observed:/); expect(desc).toMatch(/Suspected cause \(UNVERIFIED\):/);
   await page.getByTestId('f-desc').fill(desc + ' Reported by Ms. Rivera (edited by staff).');
   await shot(page, '01-report-grok-review');
   S.leak = await submitAndGetWO(page);
+  await expect(page.getByTestId('room-open-wos')).toContainText(S.leak);
+  await expect(page.getByTestId('room-open-wos')).not.toContainText('No open work orders');
   await page.reload();
   await page.getByTestId('room-204').click();
   await expect(page.getByTestId('room-panel')).toContainText(S.leak);
@@ -58,12 +75,13 @@ test('1. Staff report on clickable floor map with photo; Grok description is edi
 });
 
 test('2. Second report of the same leak links to the same work order', async ({ page }) => {
-  await report(page, 2, 204, "Ceiling in 204 is leaking again after last night's rain, the brown stain over the windows is bigger.");
+  await report(page, 2, 204, "Ceiling in 204 is leaking again after last night's rain, the brown stain over the windows is bigger.", 'leak_room204.jpg');
   await expect(page.getByTestId('dup-box')).toContainText(`same issue as ${S.leak}`);
   await expect(page.getByTestId(`link-${S.leak}`)).toBeChecked();
   await shot(page, '02-duplicate-detected');
   expect(await submitAndGetWO(page)).toBe(S.leak);
   await expect(page.getByTestId('submit-ok')).toContainText('linked');
+  await expect(page.getByTestId('room-open-wos')).toContainText(S.leak);
   await page.goto(`/#/wo/${S.leak}`); await page.reload();
   await expect(page.locator('[data-testid^=report-]')).toHaveCount(2);
 });
@@ -74,6 +92,8 @@ test('3. Broken light in Room 204 creates a separate work order routed In-House'
   await expect(page.getByTestId('link-new')).toBeChecked();
   S.light = await submitAndGetWO(page);
   expect(S.light).not.toBe(S.leak);
+  await expect(page.getByTestId('room-open-wos')).toContainText(S.leak);
+  await expect(page.getByTestId('room-open-wos')).toContainText(S.light);
   await ensureScoped(page, S.light, 'Single lamp/ballast out in the fixture over the back row; replace lamp and ballast.');
   await page.goto('/#/in-house'); await page.reload();
   await expect(page.getByTestId(`job-${S.light}`)).toBeVisible();
@@ -81,7 +101,7 @@ test('3. Broken light in Room 204 creates a separate work order routed In-House'
 });
 
 test('4. Unclear job goes to Needs Review with Insufficient data; urgent leak stays visible unpriced', async ({ page }) => {
-  await report(page, 3, 313, 'Strange sweet chemical smell in the room since this morning, no idea where it is coming from.');
+  await report(page, 3, 313, 'Strange sweet chemical smell in the room since this morning, no idea where it is coming from.', 'leak_room204.jpg');
   S.odor = await submitAndGetWO(page);
   await page.goto('/#/needs-review'); await page.reload();
   const card = page.getByTestId(`job-${S.odor}`);
@@ -181,7 +201,7 @@ test('7c. Suggested Boston vendors are labeled unverified/not called; in-house c
   const seedRow = page.locator('tr[data-phone]').filter({ has: page.getByTestId('unverified-tag') }).first();
   await expect(seedRow.locator('input[type=checkbox]')).not.toBeChecked();
   await shot(page, '07c-seed-vendors-unverified', page.getByTestId('phones'));
-  await report(page, 2, 208, 'Six fluorescent fixtures in the corridor outside room 208 are out; the whole corridor is dark.');
+  await report(page, 2, 208, 'Six fluorescent fixtures in the corridor outside room 208 are out; the whole corridor is dark.', 'light_out_room204.jpg');
   S.cmp = await submitAndGetWO(page);
   await ensureScoped(page, S.cmp, 'Replace lamps and failed ballasts on six corridor fixtures.');
   await page.goto('/#/in-house'); await page.reload();
