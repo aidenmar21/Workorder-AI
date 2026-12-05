@@ -106,9 +106,10 @@ function renderReview() {
   $('#review').innerHTML = `<hr><h3>Review Grok's draft <span class="tag ${r.analysis_source === 'grok' ? 'grok' : 'sim'}">${r.analysis_source === 'grok' ? 'Grok' : 'Fallback (Grok unavailable)'}</span></h3>
     <p class="muted">Edit anything that's wrong. Your version is saved, and Grok's original draft is kept in the history.</p>
     <label>Title</label><input type="text" id="f-title" data-testid="f-title" value="${esc(a.title)}">
-    <label>Description</label><textarea id="f-desc" data-testid="f-desc">${esc(a.description)}</textarea>
+    <label>Description</label><textarea id="f-desc" data-testid="f-desc" style="min-height:110px">${esc(a.description)}</textarea>
     <div class="row"><div class="grow"><label>Category</label><select id="f-cat" data-testid="f-cat">${CATS.map(c => `<option ${c === a.category ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
       <div class="grow"><label>Urgency</label><select id="f-urg" data-testid="f-urg">${URGS.map(c => `<option ${c === a.urgency ? 'selected' : ''}>${c}</option>`).join('')}</select></div></div>
+    ${(a.questions_for_reporter || []).length ? `<p class="muted"><b>Grok asks:</b> ${a.questions_for_reporter.map(esc).join(' · ')}</p>` : ''}
     ${a.photo_observations ? `<p class="muted"><b>Grok saw in the photo:</b> ${esc(a.photo_observations)}</p>` : ''}
     <p class="muted">Scope: ${esc(a.scope_clarity)} · likely cause: ${esc(a.likely_cause)} · comparable dataset tickets: ${esc((a.dataset_patterns || []).join('; ') || 'none')}</p>
     <div class="${dupId ? 'flag' : 'okbox'}" data-testid="dup-box">
@@ -132,10 +133,12 @@ function renderReview() {
 }
 
 // ---------------- admin pages ----------------
+const BASIS = { in_house_comparables: 'simulated dataset comparables', public_benchmark: 'public benchmark estimate', mixed: 'public benchmarks + simulated comparables' };
+function basisText(e) { return `${esc(BASIS[e.basis] || 'estimate')} · ${esc(e.confidence || '?')} confidence${e.comparable_stats ? ` · ${e.comparable_stats.n} comparable records ${SIM}` : ''}`; }
 function estimateText(e) {
   if (!e) return '<span class="muted">No estimate</span>';
   if (e.status !== 'estimated') return `<span class="tag bad" data-testid="insufficient">Insufficient data</span> <span class="muted">${esc(e.rationale)}</span>`;
-  return `<b>${money(e.low)}–${money(e.high)}</b> <span class="tag grok">Grok estimate</span> <span class="muted">from ${e.comparable_stats.n} comparable records ${SIM}</span>`;
+  return `<b>${money(e.low)}–${money(e.high)}</b> <span class="tag grok">Grok estimate</span> <span class="muted">${basisText(e)}</span>`;
 }
 function rankBox(rk) {
   if (!rk) return '';
@@ -202,13 +205,13 @@ async function renderWO(app, id) {
   <div class="row">${routeTag(d.route)}${urgTag(d.urgency)}<span class="tag">${esc(d.category)}</span><span class="tag">${esc(d.building.name)} · Room ${esc(d.room)}</span><span class="tag">Scope: ${esc(d.scope_status)}</span></div>
   <div class="grid2" style="margin-top:12px">
    <div>
-    <div class="card"><h2 style="margin-top:0">Description</h2><p data-testid="wo-desc">${esc(d.description)}</p>
+    <div class="card"><h2 style="margin-top:0">Description</h2><p data-testid="wo-desc" style="white-space:pre-line">${esc(d.description)}</p>
       <h3>Staff reports (${d.reports.length})</h3>
       ${d.reports.map(r => `<div class="card" data-testid="report-${r.id}" style="background:#fafbfd">
         <div class="row"><b>#${r.id}</b><span class="muted">${new Date(r.created_at).toLocaleString()} · ${esc(r.reporter)}</span>${r.edited ? '<span class="tag">Staff edited Grok draft</span>' : '<span class="tag grok">Grok draft accepted</span>'}</div>
         ${r.photo ? `<img class="photo-thumb" src="/uploads/${esc(r.photo)}" alt="report photo">` : ''}
-        <div><b>Note:</b> ${esc(r.note)}</div><div><b>Final:</b> [${esc(r.final_category)}] ${esc(r.final_description)}</div>
-        ${r.edited ? `<div class="muted"><b>Grok's draft:</b> [${esc(r.grok_category)}] ${esc(r.grok_description)}</div>` : ''}</div>`).join('')}
+        <div><b>Note:</b> ${esc(r.note)}</div><div style="white-space:pre-line"><b>Final:</b> [${esc(r.final_category)}] ${esc(r.final_description)}</div>
+        ${r.edited ? `<div class="muted" style="white-space:pre-line"><b>Grok's draft:</b> [${esc(r.grok_category)}] ${esc(r.grok_description)}</div>` : ''}</div>`).join('')}
     </div>
     <div class="card"><h2 style="margin-top:0">Who should handle it</h2>
       <div><span class="tag ${d.route_source === 'admin' ? '' : 'grok'}">${d.route_source === 'admin' ? 'Admin decision' : 'Grok'}</span> ${routeTag(d.route)} ${d.route_confidence != null && d.route_source !== 'admin' ? `<span class="muted">confidence ${Math.round(d.route_confidence * 100)}%</span>` : ''}</div>
@@ -223,14 +226,17 @@ async function renderWO(app, id) {
       <button class="small" id="confirm-scope" data-testid="confirm-scope">Confirm scope & re-run Grok routing + estimate</button></div>
     </div>
     <div class="card"><h2 style="margin-top:0">Cost estimate & ranking</h2>
-      <div data-testid="estimate">${e && e.status === 'estimated' ? `<div class="estimate">${money(e.low)}–${money(e.high)} <span class="tag grok">Grok's estimate</span></div>` : `<div class="estimate"><span class="tag bad" data-testid="insufficient">Insufficient data</span></div>`}
+      <div data-testid="estimate">${e && e.status === 'estimated' ? `<div class="estimate">${money(e.low)}–${money(e.high)} <span class="tag grok">Grok's estimate</span></div><div class="muted" data-testid="estimate-basis">Basis: <b>${basisText(e)}</b>${e.route === 'outsourced' ? ' · outsourced job: not capped to the in-house dataset range' : ''}</div>` : `<div class="estimate"><span class="tag bad" data-testid="insufficient">Insufficient data</span></div>`}
         <p>${esc(e?.rationale)}</p></div>
       ${sel ? `<div class="okbox" data-testid="selected-quote">Selected quote: <b>${money(sel.price)}</b> from ${esc(sel.vendor_name)} ${sel.simulated ? SIM : ''}. The ranking now uses this price. Grok's original estimate (${e && e.status === 'estimated' ? money(e.low) + '–' + money(e.high) : 'insufficient data'}) is kept above for comparison.</div>` : ''}
       ${rankBox(d.rank || d.unranked)}
+      <div class="row" style="margin-bottom:8px"><input type="text" id="cost-ov" data-testid="cost-ov" placeholder="Admin internal cost override, $ (optional)" value="${d.cost_override || ''}" style="max-width:260px"><input type="text" id="cost-ov-reason" data-testid="cost-ov-reason" class="grow" placeholder="Reason / source of cost" value="${esc(d.cost_override_reason || '')}"><button class="small ghost" id="set-cost" data-testid="set-cost">Set cost</button></div>
+      ${d.cost_override ? `<div class="okbox" data-testid="cost-override-note">Ranking uses the admin-entered cost <b>${money(d.cost_override)}</b>. Grok's estimate above is kept for comparison.</div>` : ''}
       <div class="row"><select id="prio" data-testid="detail-prio"><option value="">No priority override</option>${['critical', 'high', 'low'].map(p => `<option value="${p}" ${d.priority_override === p ? 'selected' : ''}>Override: ${p.toUpperCase()}</option>`).join('')}</select>
         <input type="text" id="prio-reason" class="grow" placeholder="Reason" value="${esc(d.override_reason || '')}"><button class="small ghost" id="set-prio">Set priority</button></div>
       ${e?.assumptions?.length ? `<h3>Assumptions</h3><ul data-testid="assumptions">${e.assumptions.map(a => `<li>${esc(a)}</li>`).join('')}<li>Labor priced at ${money(e.labor_rate_usd)}/h (assumed; the dataset records hours, not rates).</li></ul>` : ''}
-      ${e?.comparable_stats ? `<h3>Sources: comparable records ${SIM}</h3><p class="muted">${esc(e.dataset_file)} · patterns: ${esc(e.comparable_patterns.join('; '))}<br>${e.comparable_stats.n} records · P25 ${money(e.comparable_stats.p25)} · median ${money(e.comparable_stats.median)} · P75 ${money(e.comparable_stats.p75)} · P90 ${money(e.comparable_stats.p90)}. Highlighted rows were cited by Grok.</p>
+      ${e?.benchmarks_used?.length ? `<h3>Sources: public benchmark estimates <span class="tag">ESTIMATES, not quotes</span></h3><table data-testid="benchmarks"><tr><th>Benchmark</th><th>Range</th><th>Excludes</th><th>Source</th></tr>${e.benchmarks_used.map(b => `<tr><td>${esc(b.job)} <span class="muted">(${esc(b.trade)})</span></td><td>${money(b.low)}–${money(b.high)}${b.unit ? ' ' + esc(b.unit) : ''}</td><td>${esc(b.excludes || '—')}</td><td><a href="${esc(b.source_url)}" target="_blank" rel="noopener">${esc(b.source_url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48))}</a></td></tr>`).join('')}</table><p class="muted" style="font-size:12px">${esc(e.benchmark_label)}</p>` : ''}
+      ${e?.comparable_stats ? `<h3>Sources: comparable records ${SIM}</h3><p class="muted">${esc(e.dataset_file)} · patterns: ${esc(e.comparable_patterns.join('; '))}<br>${e.comparable_stats.n} records · P25 ${money(e.comparable_stats.p25)} · median ${money(e.comparable_stats.median)} · P75 ${money(e.comparable_stats.p75)} · P90 ${money(e.comparable_stats.p90)}. Highlighted rows were cited by Grok.${e.comparable_stats.discriminative === false ? ' <b>The dataset cannot distinguish this job type from the average ticket (median within 15% of all tickets).</b>' : ''}</p>
         <div style="max-height:260px;overflow:auto"><table data-testid="sources"><tr><th>Record</th><th>Building</th><th>Date</th><th>Description</th><th>Hours</th><th>Material</th><th>Total</th></tr>
         ${e.sources.map(s => `<tr class="${cited.has(s.id) ? 'cited' : ''}"><td>${esc(s.id)}</td><td>${esc(s.building_id)}</td><td>${esc(s.date)}</td><td>${esc(s.description)}</td><td>${s.labor_hours}</td><td>${money(s.material_usd)}</td><td>${money(s.total_usd)}</td></tr>`).join('')}</table></div>` : ''}
     </div>
@@ -243,11 +249,11 @@ async function renderWO(app, id) {
       <h3>Add a number</h3>
       <div class="row"><input type="tel" id="phone-number" data-testid="phone-number" placeholder="+1 617 555 0100" style="width:170px"><input type="text" id="phone-label" data-testid="phone-label" class="grow" placeholder="Label / vendor name">
         <label style="font-weight:400;margin:0"><input type="checkbox" id="phone-mine" data-testid="phone-mine"> My own test number</label><button class="small" id="add-phone" data-testid="add-phone">Add</button></div>
-      <div class="row" style="margin-top:8px"><button class="small ghost" id="vendor-search" data-testid="vendor-search">Find local vendors with Grok (live web search)</button></div>
+      <div class="row" style="margin-top:8px"><button class="small ghost" id="vendor-search" data-testid="vendor-search">Find local vendors with Grok (live web search)</button> <button class="small ghost" id="seed-vendors" data-testid="seed-vendors">Add suggested Boston ${esc(d.category)} vendors (unverified, not called)</button></div>
       <div id="vendor-search-result"></div>
       <h3>Numbers for ${d.id}</h3>
       ${d.phones.length ? `<table data-testid="phones"><tr><th>Who</th><th>Number</th><th>Approved for ${d.id}</th><th></th></tr>${d.phones.map(p => `<tr data-phone="${p.number}">
-        <td>${esc(p.label)} ${p.kind === 'my_test' ? '<span class="tag">My test number</span>' : ''}${p.kind === 'grok_vendor' ? `<span class="tag live">Real vendor · live search</span> <a href="${esc(p.source_url)}" target="_blank" rel="noopener" data-testid="source-link">source</a>` : ''}</td>
+        <td>${esc(p.label)} ${p.kind === 'my_test' ? '<span class="tag">My test number</span>' : ''}${p.kind === 'seed_unverified' ? `<span class="tag sim" data-testid="unverified-tag">Unverified, not called</span> <a href="${esc(p.source_url)}" target="_blank" rel="noopener" data-testid="source-link">source</a>` : ''}${p.kind === 'grok_vendor' ? `<span class="tag live">Real vendor · live search</span> <a href="${esc(p.source_url)}" target="_blank" rel="noopener" data-testid="source-link">source</a>` : ''}</td>
         <td>${esc(p.number)}</td>
         <td><label style="font-weight:400;margin:0"><input type="checkbox" data-approve="${p.id}" data-testid="approve-${p.number}" ${p.approved ? 'checked' : ''}> ${p.approved ? '<span class="tag ok">Approved</span>' : '<span class="tag bad">Not approved</span>'}</label></td>
         <td><button class="small" data-call="${p.id}" data-testid="call-${p.number}">Call…</button></td></tr>`).join('')}</table>` : '<p class="muted">No numbers yet.</p>'}
@@ -276,6 +282,7 @@ async function renderWO(app, id) {
     if (!$('#scope-notes').value.trim()) throw new Error('Describe the confirmed scope first');
     await api('POST', `/api/workorders/${id}/scope`, { scope_notes: $('#scope-notes').value, category: $('#scope-cat').value || undefined }); toast('Scope confirmed; Grok re-routed and re-estimated'); reload();
   });
+  $('#set-cost').onclick = ev => busy(ev.currentTarget, async () => { await api('POST', `/api/workorders/${id}/cost-override`, { amount: $('#cost-ov').value || null, reason: $('#cost-ov-reason').value }); toast('Cost override saved'); reload(); });
   $('#set-prio').onclick = ev => busy(ev.currentTarget, async () => { await api('POST', `/api/workorders/${id}/priority`, { override: $('#prio').value || null, reason: $('#prio-reason').value }); reload(); });
   $$('[data-select]').forEach(b => b.onclick = () => busy(b, async () => { await api('POST', `/api/workorders/${id}/quotes/${b.dataset.select}/select`); toast('Quote selected; shared ranking updated'); reload(); }));
   if (d.route !== 'outsourced') return;
@@ -289,6 +296,7 @@ async function renderWO(app, id) {
     toast(r.source === 'grok_live_search' ? `Grok found ${r.data.vendors.length} vendors (${r.added} added, none approved)` : 'Live search unavailable: ' + r.error, r.source !== 'grok_live_search');
     reload();
   });
+  $('#seed-vendors').onclick = ev => busy(ev.currentTarget, async () => { const r = await api('POST', `/api/workorders/${id}/seed-vendors`); toast(`${r.added} unverified suggestions added (none approved, none called)`); reload(); });
   $$('[data-approve]').forEach(c => c.onchange = async () => { await api('POST', `/api/workorders/${id}/phones/${c.dataset.approve}/approve`, { approved: c.checked }); reload(); });
   $$('[data-call]').forEach(b => b.onclick = () => busy(b, async () => {
     const pv = await api('POST', `/api/workorders/${id}/calls/preview`, { phone_id: +b.dataset.call });

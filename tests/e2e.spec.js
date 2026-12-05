@@ -25,6 +25,15 @@ async function submitAndGetWO(page) {
   await expect(page.getByTestId('submit-ok')).toBeVisible();
   return (await page.getByTestId('result-wo').textContent()).trim();
 }
+// Scope is no longer auto-flipped when Grok routes in-house: it comes from Grok's triage or an admin confirmation.
+async function ensureScoped(page, id, notes) {
+  const d = await (await page.request.get(`/api/workorders/${id}`)).json();
+  if (['clear', 'confirmed'].includes(d.scope_status)) return;
+  await page.goto(`/#/wo/${id}`);
+  await page.getByTestId('scope-notes').fill(notes);
+  await page.getByTestId('confirm-scope').click();
+  await expect(page.getByText('Scope: confirmed').first()).toBeVisible({ timeout: 120000 });
+}
 async function overallRanks(page) {
   await expect(page.getByTestId('page-title')).toBeVisible();
   await expect(page.locator('[data-testid=overall-ranking] tr[data-rank-id]').first()).toBeVisible();
@@ -36,6 +45,7 @@ test('1. Staff report on clickable floor map with photo; Grok description is edi
   await report(page, 2, 204, 'Water is dripping from the ceiling near the windows, tiles are stained and there is a bucket on the floor.', 'leak_room204.jpg');
   await expect(page.getByTestId('f-cat')).toHaveValue('Roofing');
   const desc = await page.getByTestId('f-desc').inputValue();
+  expect(desc).toMatch(/Observed:/); expect(desc).toMatch(/Suspected cause \(UNVERIFIED\):/);
   await page.getByTestId('f-desc').fill(desc + ' Reported by Ms. Rivera (edited by staff).');
   await shot(page, '01-report-grok-review');
   S.leak = await submitAndGetWO(page);
@@ -64,6 +74,7 @@ test('3. Broken light in Room 204 creates a separate work order routed In-House'
   await expect(page.getByTestId('link-new')).toBeChecked();
   S.light = await submitAndGetWO(page);
   expect(S.light).not.toBe(S.leak);
+  await ensureScoped(page, S.light, 'Single lamp/ballast out in the fixture over the back row; replace lamp and ballast.');
   await page.goto('/#/in-house'); await page.reload();
   await expect(page.getByTestId(`job-${S.light}`)).toBeVisible();
   await expect(page.getByTestId(`job-${S.light}`).getByTestId('route-reason')).not.toBeEmpty();
@@ -91,6 +102,10 @@ test('5. Confirmed roof repair goes Outsourced with estimate sources and assumpt
   await expect(page.getByTestId('estimate')).toContainText("Grok's estimate");
   await expect(page.getByTestId('sources').locator('tr')).not.toHaveCount(1);
   await expect(page.getByTestId('assumptions')).toBeVisible();
+  await expect(page.getByTestId('estimate-basis')).toContainText(/public benchmark/i);
+  await expect(page.getByTestId('benchmarks').locator('a').first()).toHaveAttribute('href', /^https?:\/\//);
+  await expect(page.getByTestId('benchmarks')).toContainText('Excludes');
+  await expect(page.getByText('ESTIMATES, not quotes')).toBeVisible();
   await expect(page.getByTestId('req-items')).toHaveValue(/access|lift|scaffold/i);
   await shot(page, '05-outsourced-estimate-sources');
   await shot(page, '05b-estimate-card', page.getByTestId('estimate').locator('xpath=..'));
@@ -158,10 +173,37 @@ async function addApproveCall(page, number, label) {
   await expect(page.locator('#modal')).toBeHidden({ timeout: 120000 });
 }
 
+test('7c. Suggested Boston vendors are labeled unverified/not called; in-house comparison job is reported', async ({ page }) => {
+  await page.goto(`/#/wo/${S.leak}`);
+  await page.getByTestId('seed-vendors').click();
+  await expect(page.getByTestId('unverified-tag').first()).toBeVisible();
+  await expect(page.getByTestId('unverified-tag').first()).toContainText('Unverified, not called');
+  const seedRow = page.locator('tr[data-phone]').filter({ has: page.getByTestId('unverified-tag') }).first();
+  await expect(seedRow.locator('input[type=checkbox]')).not.toBeChecked();
+  await shot(page, '07c-seed-vendors-unverified', page.getByTestId('phones'));
+  await report(page, 2, 208, 'Six fluorescent fixtures in the corridor outside room 208 are out; the whole corridor is dark.');
+  S.cmp = await submitAndGetWO(page);
+  await ensureScoped(page, S.cmp, 'Replace lamps and failed ballasts on six corridor fixtures.');
+  await page.goto('/#/in-house'); await page.reload();
+  await expect(page.getByTestId(`job-${S.cmp}`)).toBeVisible();
+});
+
 test('8. $3,000 vs $4,500 quotes: scope difference flagged; selecting $4,500 updates shared ranking on both pages', async ({ page }) => {
+  // Pin the in-house comparison job's cost (admin-entered, labeled) between the roof job's two cost bases so the swap is deterministic.
+  const rk0 = await (await page.request.get('/api/ranking')).json();
+  const roof0 = rk0.ranked.find(r => r.id === S.leak), cmp0 = [...rk0.ranked, ...rk0.unranked].find(r => r.id === S.cmp);
+  const P = roof0.per_1k, Q = roof0.impact.score / 4.5;
+  expect(Math.abs(P - Q) / Q, `roof midpoint $${roof0.cost.cost} too close to $4,500`).toBeGreaterThan(0.05);
+  const amount = Math.round(cmp0.impact.score / ((P + Q) / 2) * 1000);
+  await page.goto(`/#/wo/${S.cmp}`);
+  await page.getByTestId('cost-ov').fill(String(amount));
+  await page.getByTestId('cost-ov-reason').fill("DEMO: admin-entered internal cost for 6 fixtures (chosen to sit between the roof job's two cost bases)");
+  await page.getByTestId('set-cost').click();
+  await expect(page.getByTestId('cost-override-note')).toContainText('Grok\'s estimate above is kept');
+  S.roofFirst = P > Q ? 'above' : 'below';
   await page.goto('/#/outsourced'); await page.reload();
   S.before = await overallRanks(page);
-  expect(S.before[S.leak]).toBeTruthy(); expect(S.before[S.light]).toBeTruthy();
+  expect(S.before[S.leak]).toBeTruthy(); expect(S.before[S.light]).toBeTruthy(); expect(S.before[S.cmp]).toBeTruthy();
   await shot(page, '08a-outsourced-ranking-before');
   await page.goto(`/#/wo/${S.leak}`);
   await addApproveCall(page, '+1-555-0101', 'Vendor A');
@@ -182,12 +224,13 @@ test('8. $3,000 vs $4,500 quotes: scope difference flagged; selecting $4,500 upd
   const os = await overallRanks(page);
   expect(ih).toEqual(os);
   console.log('ranks before', S.before, 'after', os);
-  expect(os[S.leak]).toBeGreaterThan(S.before[S.leak]);
-  expect(os[S.light]).toBeLessThan(S.before[S.light]);
+  expect(Math.sign(S.before[S.leak] - S.before[S.cmp])).not.toBe(Math.sign(os[S.leak] - os[S.cmp])); // roof job and in-house comparison swap order
+  expect(os[S.leak]).not.toBe(S.before[S.leak]);
   await expect(page.getByTestId(`job-${S.leak}`).getByTestId('rank-why')).toContainText('Selected quote');
   await shot(page, '08d-outsourced-ranking-after');
   await page.goto('/#/in-house');
-  await expect(page.getByTestId(`job-${S.light}`).getByTestId('overall-rank')).toHaveText(`#${os[S.light]}`);
+  await expect(page.getByTestId(`job-${S.cmp}`).getByTestId('overall-rank')).toHaveText(`#${os[S.cmp]}`);
+  await expect(page.getByTestId(`job-${S.cmp}`).getByTestId('rank-why')).toContainText('cost override');
   await shot(page, '08e-inhouse-ranking-after');
 });
 

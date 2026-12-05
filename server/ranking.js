@@ -22,8 +22,9 @@ function impact(wo, reportCount) {
 
 function costBasis(wo, quote) {
   if (quote) return { cost: quote.price, basis: `Selected quote: ${quote.vendor_name} $${quote.price.toLocaleString()}${quote.simulated && !/SIMULATED/.test(quote.vendor_name) ? ' (SIMULATED)' : ''}` };
+  if (wo.cost_override > 0) return { cost: wo.cost_override, basis: `Admin-entered cost override $${wo.cost_override.toLocaleString()}${wo.cost_override_reason ? ' — ' + wo.cost_override_reason : ''} (Grok's estimate kept for comparison)` };
   const e = wo.estimate ? JSON.parse(wo.estimate) : null;
-  if (e && e.status === 'estimated') return { cost: (e.low + e.high) / 2, basis: `Grok estimate midpoint of $${e.low.toLocaleString()}–$${e.high.toLocaleString()}` };
+  if (e && e.status === 'estimated') return { cost: (e.low + e.high) / 2, basis: `Grok estimate midpoint of $${e.low.toLocaleString()}–$${e.high.toLocaleString()} (${({ in_house_comparables: 'simulated dataset comparables', public_benchmark: 'public benchmark estimate', mixed: 'benchmark + comparables' })[e.basis] || 'estimate'}, ${e.confidence || 'unknown'} confidence)` };
   return null;
 }
 

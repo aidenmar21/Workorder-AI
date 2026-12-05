@@ -28,6 +28,8 @@ const workOrders = load('SIMULATED_work_orders.csv');
 const systems = load('SIMULATED_building_systems.csv');
 const context = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'SIMULATED_district_context.json'), 'utf8'));
 
+const BENCH = JSON.parse(fs.readFileSync(path.join(DATA_DIR, '..', 'public_benchmarks.json'), 'utf8'));
+const SEED_VENDORS = JSON.parse(fs.readFileSync(path.join(DATA_DIR, '..', 'seed_vendors.json'), 'utf8'));
 const LABOR_RATE = Number(process.env.LABOR_RATE_USD || 95);
 
 // Normalized issue patterns ("Lights out in room N") used to ground comparables.
@@ -81,6 +83,8 @@ function quantile(arr, q) {
   return a[lo] + (a[hi] - a[lo]) * (pos - lo);
 }
 
+const ALL_MEDIAN = (() => { const t = workOrders.filter(w => w.MATERIAL_COST_USD !== '' && w.LABOR_HOURS !== '').map(w => Number(w.MATERIAL_COST_USD) + Number(w.LABOR_HOURS) * LABOR_RATE); return Math.round(quantile(t, 0.5)); })();
+
 // Comparable records: dataset work orders matching the chosen patterns with cost data.
 function comparables(patterns, buildingId) {
   // Expand each chosen pattern to its issue family ("Water coming through ceiling in X" -> all locations).
@@ -102,6 +106,8 @@ function comparables(patterns, buildingId) {
     median_labor_hours: quantile(all.map(r => r.labor_hours), 0.5), median_material_usd: quantile(all.map(r => r.material_usd), 0.5),
     labor_rate_usd: LABOR_RATE,
   } : null;
+  // The dataset is nearly flat across trades: flag when this family is indistinguishable from all tickets.
+  if (stats) { stats.overall_median = ALL_MEDIAN; stats.discriminative = Math.abs(stats.median - ALL_MEDIAN) / ALL_MEDIAN > 0.15; }
   // sample: same building first, then most recent district-wide
   const same = all.filter(r => r.building_id === buildingId).slice(-8);
   const others = all.filter(r => r.building_id !== buildingId).slice(-(20 - same.length));
@@ -110,4 +116,4 @@ function comparables(patterns, buildingId) {
 
 function buildingSystems(buildingId) { return systems.filter(s => s.BUILDING_ID === buildingId); }
 
-module.exports = { buildings, workOrders, PATTERNS, buildingInfo, floorMap, mapBuildings, comparables, buildingSystems, context, LABOR_RATE, DATA_DIR };
+module.exports = { BENCH, SEED_VENDORS, buildings, workOrders, PATTERNS, buildingInfo, floorMap, mapBuildings, comparables, buildingSystems, context, LABOR_RATE, DATA_DIR };

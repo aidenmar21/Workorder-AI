@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS work_orders (
   scope_status TEXT DEFAULT 'unclear', scope_notes TEXT, required_items TEXT DEFAULT '[]',
   route TEXT, route_reason TEXT, route_confidence REAL, route_source TEXT,
   estimate TEXT, original_estimate TEXT, selected_quote_id INTEGER,
-  priority_override TEXT, override_reason TEXT, status TEXT DEFAULT 'Open',
+  priority_override TEXT, override_reason TEXT, cost_override REAL, cost_override_reason TEXT, status TEXT DEFAULT 'Open',
   created_at TEXT, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT, wo_id TEXT, building_id TEXT, room TEXT, reporter TEXT, note TEXT,
@@ -41,6 +41,8 @@ function open() {
   db = new DatabaseSync(DB_PATH);
   db.exec('PRAGMA journal_mode=WAL;');
   db.exec(SCHEMA);
+  const cols = db.prepare('PRAGMA table_info(work_orders)').all().map(c => c.name);
+  if (!cols.includes('cost_override')) db.exec('ALTER TABLE work_orders ADD COLUMN cost_override REAL; ALTER TABLE work_orders ADD COLUMN cost_override_reason TEXT;');
   return db;
 }
 function get() { return db || open(); }

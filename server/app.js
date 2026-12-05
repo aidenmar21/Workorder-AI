@@ -102,12 +102,9 @@ async function doRoute(id, why) {
   const reports = db().prepare('SELECT * FROM reports WHERE wo_id=?').all(id);
   const r = await ai.route(wo, reports);
   const prev = wo.route;
-  touch(id, { route: r.data.route, route_reason: `${r.data.handler ? r.data.handler + ': ' : ''}${r.data.reason}`, route_confidence: r.data.confidence,
+  const missing = (r.data.missing_info || []).filter(Boolean);
+  touch(id, { route: r.data.route, route_reason: `${r.data.handler ? r.data.handler + ': ' : ''}${r.data.reason}${r.data.route === 'needs_review' && missing.length ? ` To decide, collect: ${missing.join('; ')}.` : ''}`, route_confidence: r.data.confidence,
     route_source: r.source, required_items: JSON.stringify(r.data.required_items || []) });
-  if (r.source === 'grok' && r.data.route === 'in_house' && (r.data.confidence ?? 0) >= 0.7 && getWO(id).scope_status === 'unclear') {
-    touch(id, { scope_status: 'clear' });
-    event(id, 'scope_clear', 'Scope marked clear: Grok routed this as a routine in-house fix', { confidence: r.data.confidence }, 'Grok');
-  }
   event(id, 'routed', `${r.source === 'grok' ? 'Grok' : 'Fallback'} suggested ${ROUTE_LABEL[r.data.route]}${prev && prev !== r.data.route ? ` (was ${ROUTE_LABEL[prev]})` : ''}`,
     { ...r.data, from: prev, trigger: why, source: r.source, error: r.error }, r.source === 'grok' ? 'Grok' : 'system');
   return r;
@@ -205,6 +202,16 @@ app.post('/api/workorders/:id/required-items', (req, res) => {
 });
 app.post('/api/workorders/:id/reroute', ah(async (req, res) => { if (!getWO(req.params.id)) return res.status(404).end(); await doRoute(req.params.id, 'manual'); res.json(detail(req.params.id)); }));
 app.post('/api/workorders/:id/estimate', ah(async (req, res) => { if (!getWO(req.params.id)) return res.status(404).end(); await doEstimate(req.params.id); res.json(detail(req.params.id)); }));
+app.post('/api/workorders/:id/cost-override', (req, res) => {
+  const wo = getWO(req.params.id); if (!wo) return res.status(404).json({ error: 'not found' });
+  const amount = req.body.amount === null || req.body.amount === '' ? null : Number(req.body.amount);
+  if (amount !== null && !(amount > 0)) return res.status(400).json({ error: 'amount must be a positive number or null' });
+  const before = ranking.compute(db()).ranked.find(r => r.id === wo.id)?.rank ?? null;
+  touch(wo.id, { cost_override: amount, cost_override_reason: amount ? (req.body.reason || '') : null });
+  const after = ranking.compute(db()).ranked.find(r => r.id === wo.id)?.rank ?? null;
+  event(wo.id, 'cost_override', amount ? `Admin set internal cost $${amount.toLocaleString()} (Grok's estimate kept; rank ${before ?? '—'} → ${after ?? '—'})` : `Admin cleared cost override (rank ${before ?? '—'} → ${after ?? '—'})`, { amount, reason: req.body.reason, before, after }, 'Admin');
+  res.json(detail(wo.id));
+});
 app.post('/api/workorders/:id/priority', (req, res) => {
   const wo = getWO(req.params.id); if (!wo) return res.status(404).json({ error: 'not found' });
   const { override, reason } = req.body;
@@ -251,6 +258,23 @@ app.post('/api/workorders/:id/vendor-search', ah(async (req, res) => {
     { vendors: r.data.vendors, source: r.source, error: r.error }, 'Grok');
   res.json({ ...r, added, detail: detail(wo.id) });
 }));
+
+app.get('/api/seed-vendors', (req, res) => res.json(ds.SEED_VENDORS));
+// Adds the checked-in, UNVERIFIED Boston vendor suggestions for this job's trade. Never approves or calls them.
+app.post('/api/workorders/:id/seed-vendors', (req, res) => {
+  const wo = getWO(req.params.id); if (!wo) return res.status(404).json({ error: 'not found' });
+  const trade = { Roofing: 'Roofing', HVAC: 'HVAC', Electrical: 'Electrical', Plumbing: 'Plumbing' }[wo.category];
+  const list = ds.SEED_VENDORS.vendors.filter(v => v.trade === trade);
+  let added = 0;
+  for (const v of list) {
+    const n = tel.normalize(v.phone);
+    if (db().prepare('SELECT 1 FROM phones WHERE wo_id=? AND number=?').get(wo.id, n)) continue;
+    db().prepare('INSERT INTO phones (wo_id,label,number,kind,vendor_name,source_url,approved,created_at) VALUES (?,?,?,?,?,?,0,?)').run(wo.id, `${v.name} — ${v.note}`, n, 'seed_unverified', v.name, v.source_url, now());
+    added++;
+  }
+  event(wo.id, 'seed_vendors', `Added ${added} suggested ${trade || 'n/a'} vendors (UNVERIFIED, NOT CALLED, none approved)`, { trade, added }, 'Admin');
+  res.json({ added, trade, label: ds.SEED_VENDORS.label, detail: detail(wo.id) });
+});
 
 app.post('/api/workorders/:id/calls/preview', ah(async (req, res) => {
   const wo = getWO(req.params.id); if (!wo) return res.status(404).json({ error: 'not found' });

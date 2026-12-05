@@ -22,6 +22,8 @@ check('Report with photo+note: Grok drafts editable description/category; staff 
   const a = await api.analyze('204', note, path.join(FIX, 'leak_room204.jpg'));
   assert.equal(a.analysis_source, 'grok', 'Grok analysis failed: ' + a.analysis_error);
   assert.ok(a.photo && a.analysis.description && a.analysis.category);
+  assert.match(a.analysis.description, /^Observed:/m); assert.match(a.analysis.description, /^Location:/m); assert.match(a.analysis.description, /^Suspected cause \(UNVERIFIED\):/m);
+  assert.ok(a.analysis.description.split('\n').length <= 4, 'max 4 lines');
   assert.equal(a.duplicate.match_id, null);
   const edited = a.analysis.description + ' Reported by Ms. Rivera (edited by staff).';
   const r = await submit(a, '204', note, { final: { description: edited } });
@@ -54,9 +56,28 @@ check('Broken light in Room 204 creates a separate work order', async () => {
   assert.equal(r.work_order.category, 'Electrical');
 });
 
-check('Light is routed In-House with Grok explanation', async () => {
-  const d = (await api.get('/api/workorders/' + S.light)).body;
+check('Light is routed In-House with Grok explanation; no circular scope auto-flip', async () => {
+  let d = (await api.get('/api/workorders/' + S.light)).body;
   assert.equal(d.route, 'in_house', d.route_reason); assert.equal(d.route_source, 'grok'); assert.ok(d.route_reason.length > 20);
+  assert.ok(!d.events.some(e => e.type === 'scope_clear'), 'the Grok-routes-in-house => scope-clear auto-flip is removed');
+  S.lightScopeFromGrok = d.scope_status;
+  if (d.scope_status !== 'clear') { // scope comes only from Grok's own triage or the admin; here the admin confirms it
+    d = (await api.post(`/api/workorders/${S.light}/scope`, { scope_notes: 'Single lamp/ballast out in the fixture over the back row; replace lamp and ballast.' })).body;
+    assert.equal(d.route, 'in_house', d.route_reason);
+  }
+  assert.ok(['clear', 'confirmed'].includes(d.scope_status));
+  const e = d.estimate;
+  assert.equal(e.status, 'estimated'); assert.ok(['public_benchmark', 'mixed'].includes(e.basis), e.basis);
+  assert.ok(e.low <= 250, `light-out lower bound should not exceed ~$250, got ${e.low}`);
+  assert.ok(e.benchmarks_used.length >= 1 && e.benchmarks_used.every(b => /^https?:\/\//.test(b.source_url) && /BENCHMARK ESTIMATE/.test(b.label)));
+  S.lightEstimate = e;
+});
+
+check('Routing prompt no longer makes the unsupported "~19,000 in-house tickets" claim', async () => {
+  const src = require('fs').readFileSync(path.join(__dirname, '..', 'server', 'ai.js'), 'utf8');
+  assert.ok(!/19,000/.test(src));
+  const d = (await api.get('/api/workorders/' + S.leak)).body; // active leak with unknown cause must not be routed in-house
+  assert.notEqual(d.route, 'in_house');
 });
 
 check('Unclear job goes to Needs Review and shows Insufficient data', async () => {
@@ -81,10 +102,15 @@ check('Confirmed roof repair is routed Outsourced; estimate shows dataset source
   assert.ok(d.required_items.some(i => /access|lift|scaffold/i.test(i)), 'required items: ' + JSON.stringify(d.required_items));
   assert.equal(d.estimate.status, 'estimated', JSON.stringify(d.estimate.rationale));
   assert.ok(d.estimate.low > 0 && d.estimate.high >= d.estimate.low);
+  assert.ok(d.estimate.high >= 2500, `outsourced roof seam repair upper bound should not sit below ~$2,500, got ${d.estimate.high}`);
+  assert.ok(['public_benchmark', 'mixed'].includes(d.estimate.basis), d.estimate.basis);
+  assert.ok(d.estimate.benchmarks_used.length >= 1 && d.estimate.benchmarks_used.every(b => /^https?:\/\//.test(b.source_url) && /not a quote/.test(b.label)));
+  assert.ok(d.estimate.high > d.estimate.comparable_stats.p90 * 1.5, 'outsourced estimate is not capped at +50% of the dataset P90');
+  assert.ok(['low', 'medium', 'high'].includes(d.estimate.confidence));
   assert.ok(d.estimate.sources.length >= 5 && d.estimate.sources.every(s => /^WO-S-/.test(s.id)));
   assert.ok(d.estimate.cited_ids.length >= 1); assert.ok(d.estimate.assumptions.length >= 1);
   assert.ok(d.events.filter(e => e.type === 'routed').length >= 2, 'routing history kept');
-  S.leakEstimate = d.estimate;
+  S.leakEstimate = d.estimate; console.log(`estimates: roof ${d.estimate.low}-${d.estimate.high} (${d.estimate.basis}); light ${S.lightEstimate?.low}-${S.lightEstimate?.high} (${S.lightEstimate?.basis})`);
 });
 
 check('Admin can move a job without losing history', async () => {
@@ -94,6 +120,26 @@ check('Admin can move a job without losing history', async () => {
   assert.equal(d.events.length, beforeEv.length + 1);
   for (const e of beforeEv) assert.ok(d.events.some(x => x.id === e.id && x.summary === e.summary));
   assert.ok(d.events.at(-1).type === 'moved' && d.events.at(-1).detail.from === 'needs_review');
+});
+
+check('Seed vendor suggestions are labeled unverified, never approved, never called', async () => {
+  const r = (await api.post(`/api/workorders/${S.leak}/seed-vendors`)).body;
+  assert.ok(r.added >= 3 && /UNVERIFIED, NOT CALLED/.test(r.label));
+  const seeds = r.detail.phones.filter(p => p.kind === 'seed_unverified');
+  assert.ok(seeds.length >= 3 && seeds.every(p => !p.approved && /^https?:\/\//.test(p.source_url)));
+  const blocked = await api.post(`/api/workorders/${S.leak}/calls`, { phone_id: seeds[0].id });
+  assert.equal(blocked.status, 403);
+  assert.equal(r.detail.calls.filter(c => c.status === 'completed').length, 0);
+});
+
+check('In-house comparison job (corridor lights) is created and routed In-House', async () => {
+  const note = 'Six fluorescent fixtures in the corridor outside room 208 are out; the whole corridor is dark.';
+  const a = await api.analyze('208', note);
+  const r = await submit(a, '208', note); S.cmp = r.work_order.id;
+  let d = (await api.get('/api/workorders/' + S.cmp)).body;
+  assert.equal(d.route, 'in_house', d.route_reason);
+  if (!['clear', 'confirmed'].includes(d.scope_status)) d = (await api.post(`/api/workorders/${S.cmp}/scope`, { scope_notes: 'Replace lamps and failed ballasts on six corridor fixtures.' })).body;
+  assert.equal(d.route, 'in_house', d.route_reason);
 });
 
 check('One shared ranking includes both pages with per-job explanations', async () => {
@@ -130,7 +176,7 @@ check('Unapproved numbers are blocked server-side', async () => {
   const r3 = await api.post(`/api/workorders/${S.leak}/calls`, { phone_id: pLeak.id });
   assert.equal(r3.status, 403, 'approval must be per work order');
   const d2 = (await api.get('/api/workorders/' + S.leak)).body;
-  assert.equal(d2.calls.filter(c => c.status === 'blocked').length, 3);
+  assert.equal(d2.calls.filter(c => c.status === 'blocked').length, 4);
   S.testPhoneOdor = p;
 });
 
@@ -168,23 +214,31 @@ check('$3,000 quote excluding access equipment vs $4,500 including it: scope dif
   S.qb = qb.id;
 });
 
-check('Selecting the complete $4,500 quote updates the shared ranking; Grok estimate stays visible', async () => {
+check('Selecting the complete $4,500 quote updates the shared ranking vs the in-house comparison job; Grok estimate stays visible', async () => {
+  // Grok's new estimates can put the roof job anywhere relative to $4,500, so the demo pins the in-house comparison
+  // job's cost (admin-entered, labeled) BETWEEN the roof job's two cost bases, which makes the rank change deterministic.
+  const rk0 = (await api.get('/api/ranking')).body;
+  const roof0 = rk0.ranked.find(r => r.id === S.leak), cmp0 = [...rk0.ranked, ...rk0.unranked].find(r => r.id === S.cmp);
+  const P = roof0.per_1k, Q = roof0.impact.score / 4.5;
+  assert.ok(Math.abs(P - Q) / Q > 0.05, `roof estimate midpoint ($${roof0.cost.cost}) is too close to $4,500 for a visible rank change; rerun`);
+  const T = (P + Q) / 2, amount = Math.round(cmp0.impact.score / T * 1000);
+  const ov = (await api.post(`/api/workorders/${S.cmp}/cost-override`, { amount, reason: 'DEMO: admin-entered internal cost for 6 fixtures (chosen to sit between the roof job\'s two cost bases)' })).body;
+  assert.equal(ov.rank.cost.cost, amount); assert.ok(ov.estimate.status === 'estimated' || ov.estimate.status === 'insufficient_data'); // Grok estimate still on the record
   const before = (await api.get('/api/ranking')).body;
   const d = (await api.post(`/api/workorders/${S.leak}/quotes/${S.qb}/select`)).body;
   const afterRk = (await api.get('/api/ranking')).body;
-  const b = before.ranked.find(r => r.id === S.leak), a = afterRk.ranked.find(r => r.id === S.leak);
-  assert.equal(a.cost.cost, 4500); assert.match(a.cost.basis, /Selected quote/);
-  assert.ok(a.per_1k < b.per_1k);
+  const rb = id => before.ranked.find(r => r.id === id).rank, ra = id => afterRk.ranked.find(r => r.id === id).rank;
+  assert.equal(afterRk.ranked.find(r => r.id === S.leak).cost.cost, 4500); assert.match(afterRk.ranked.find(r => r.id === S.leak).cost.basis, /Selected quote/);
   assert.deepEqual(d.estimate.low, S.leakEstimate.low); assert.deepEqual(d.estimate.high, S.leakEstimate.high);
-  const lb = before.ranked.find(r => r.id === S.light).rank, la = afterRk.ranked.find(r => r.id === S.light).rank;
-  console.log(`rank change: leak ${b.rank} -> ${a.rank} (${b.per_1k.toFixed(1)} -> ${a.per_1k.toFixed(1)}/1k), light ${lb} -> ${la}`);
-  assert.ok(a.rank > b.rank, 'leak should drop in the shared ranking');
-  assert.ok(la < lb, 'in-house comparison job should move up');
+  assert.ok(d.original_estimate && d.original_estimate.status); // first-ever Grok estimate is also kept
+  console.log(`rank change: roof ${rb(S.leak)} -> ${ra(S.leak)} (${P.toFixed(1)} -> ${(Q).toFixed(1)}/1k) vs in-house comparison ${rb(S.cmp)} -> ${ra(S.cmp)} (${T.toFixed(1)}/1k); light ${rb(S.light)} -> ${ra(S.light)}`);
+  assert.notEqual(Math.sign(rb(S.leak) - rb(S.cmp)), Math.sign(ra(S.leak) - ra(S.cmp)), 'roof job and in-house comparison job must swap order');
+  assert.notEqual(rb(S.leak), ra(S.leak));
 });
 
 check('Admin priority override changes the shared ranking and is explained', async () => {
   const d = (await api.post(`/api/workorders/${S.leak}/priority`, { override: 'critical', reason: 'Rain forecast; classroom closed' })).body;
-  assert.equal(d.rank.rank, 1); assert.match(d.rank.explanation, /override: CRITICAL/);
+  assert.equal(d.rank.rank, 1); assert.match(d.rank.explanation, /override: CRITICAL/); assert.doesNotMatch(d.rank.explanation, /undefined/);
   const d2 = (await api.post(`/api/workorders/${S.leak}/priority`, { override: null })).body;
   assert.ok(d2.rank.rank > 1);
   assert.equal(d2.events.filter(e => e.type === 'priority_override').length, 2);
