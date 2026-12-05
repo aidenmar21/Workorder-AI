@@ -239,32 +239,48 @@ export function PhoneReport({
             <div className="photo-actions">
               {finePointer ? (
                 <button type="button" className="pill ghost" onClick={() => (cameraOn ? void shutter() : void startCamera())}>
-                  {cameraOn ? "Shutter" : "Take photo"}
+                  {cameraOn ? "Shutter" : preview ? "Retake" : "Take photo"}
                 </button>
               ) : null}
               <button type="button" className="pill ghost" onClick={() => fileRef.current?.click()}>
-                <ImagePlus size={14} /> Upload
+                <ImagePlus size={14} /> {preview ? "Replace" : "Upload"}
               </button>
-            </div>
-            <div className="samples">
-              {SAMPLE_PHOTOS.map((sample) => (
+              {preview && !cameraOn ? (
                 <button
-                  key={sample.id}
                   type="button"
-                  aria-label={sample.label}
+                  className="pill ghost"
                   onClick={() => {
-                    stopCamera();
-                    setSampleId(sample.id);
+                    setPreview(null);
+                    setSampleId("");
                     setFile(null);
-                    setPreview(sample.file);
-                    void classify(null, sample.id);
                   }}
                 >
-                  <img src={sample.file} alt="" />
-                  <span>sample photo</span>
+                  Remove
                 </button>
-              ))}
+              ) : null}
             </div>
+            {!preview && !cameraOn ? (
+              <div className="samples" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                <p className="tiny" style={{ width: "100%", margin: 0 }}>One photo per report. Or try a sample:</p>
+                {SAMPLE_PHOTOS.map((sample) => (
+                  <button
+                    key={sample.id}
+                    type="button"
+                    aria-label={sample.label}
+                    style={{ width: 52, height: 52, padding: 0, borderRadius: 10, overflow: "hidden", flex: "0 0 auto" }}
+                    onClick={() => {
+                      stopCamera();
+                      setSampleId(sample.id);
+                      setFile(null);
+                      setPreview(sample.file);
+                      void classify(null, sample.id);
+                    }}
+                  >
+                    <img src={sample.file} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  </button>
+                ))}
+              </div>
+            ) : null}
             <input
               ref={fileRef}
               type="file"
