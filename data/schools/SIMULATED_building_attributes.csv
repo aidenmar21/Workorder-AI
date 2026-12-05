@@ -1,0 +1,142 @@
+BUILDING_ID,DESIGN_CAPACITY_SIM,BUILDING_STATUS_SIM,FCI_SIM,YEAR_BUILT_IS_SIMULATED,SOURCE
+BPS-031,260,Occupied - school,0.448,False,SIMULATED
+BPS-078,130,Occupied - school,0.192,False,SIMULATED
+BPS-045A,150,Occupied - school,0.208,False,SIMULATED
+BPS-012,170,Occupied - school,0.278,False,SIMULATED
+BPS-087,160,Occupied - school,0.336,False,SIMULATED
+BPS-099,260,Occupied - school,0.145,False,SIMULATED
+BPS-079,1380,Occupied - school,0.08,False,SIMULATED
+BPS-041,120,Occupied - school,0.282,False,SIMULATED
+BPS-033,420,Occupied - school,0.16,False,SIMULATED
+BPS-110A,700,Occupied - school,0.207,False,SIMULATED
+BPS-042,380,Vacant,0.272,False,SIMULATED
+BPS-045B,690,Administrative/other use,0.378,False,SIMULATED
+BPS-004A,580,Occupied - school,0.373,False,SIMULATED
+BPS-049,2050,Occupied - school,0.277,False,SIMULATED
+BPS-119,1970,Occupied - school,0.285,False,SIMULATED
+BPS-059,250,Occupied - school,0.216,False,SIMULATED
+BPS-009,220,Occupied - school,0.428,False,SIMULATED
+BPS-060,1240,Occupied - school,0.201,False,SIMULATED
+BPS-106,1240,Occupied - school,0.428,False,SIMULATED
+BPS-080,80,Occupied - school,0.447,False,SIMULATED
+BPS-076,220,Occupied - school,0.211,False,SIMULATED
+BPS-056,1360,Occupied - school,0.186,False,SIMULATED
+BPS-026,320,Occupied - school,0.311,False,SIMULATED
+BPS-075,180,Occupied - school,0.332,False,SIMULATED
+BPS-058,84,Occupied - school,0.577,False,SIMULATED
+BPS-008A,540,Occupied - school,0.203,False,SIMULATED
+BPS-046,1010,Occupied - school,0.213,False,SIMULATED
+BPS-089,180,Occupied - school,0.265,False,SIMULATED
+BPS-083,210,Occupied - school,0.342,False,SIMULATED
+BPS-090,760,Occupied - school,0.392,False,SIMULATED
+BPS-074,1100,Occupied - school,0.046,False,SIMULATED
+BPS-069,480,Administrative/other use,0.306,False,SIMULATED
+BPS-050,180,Vacant,0.138,False,SIMULATED
+BPS-008B,500,Occupied - school,0.233,False,SIMULATED
+BPS-104,120,Leased to partner,0.538,False,SIMULATED
+BPS-016,250,Occupied - school,0.168,False,SIMULATED
+BPS-122,1470,Occupied - school,0.294,False,SIMULATED
+BPS-105,680,Occupied - school,0.195,False,SIMULATED
+BPS-063,530,Administrative/other use,0.205,False,SIMULATED
+BPS-028,210,Occupied - school,0.402,False,SIMULATED
+BPS-103,240,Occupied - school,0.279,False,SIMULATED
+BPS-024,350,Swing space,0.062,False,SIMULATED
+BPS-066,360,Occupied - school,0.356,False,SIMULATED
+BPS-007,260,Occupied - school,0.128,False,SIMULATED
+BPS-039,160,Vacant,0.172,False,SIMULATED
+BPS-019,1250,Occupied - school,0.283,False,SIMULATED
+BPS-114,190,Occupied - school,0.315,False,SIMULATED
+BPS-129,1020,Occupied - school,0.307,False,SIMULATED
+BPS-111,400,Occupied - school,0.229,False,SIMULATED
+BPS-062,910,Vacant,0.134,False,SIMULATED
+BPS-064,370,Occupied - school,0.285,False,SIMULATED
+BPS-120,70,Occupied - school,0.425,False,SIMULATED
+BPS-108,270,Vacant,0.182,False,SIMULATED
+BPS-036,400,Occupied - school,0.302,False,SIMULATED
+BPS-082,230,Occupied - school,0.175,False,SIMULATED
+BPS-091,240,Occupied - school,0.272,False,SIMULATED
+BPS-098,150,Occupied - school,0.339,False,SIMULATED
+BPS-102,280,Occupied - school,0.136,False,SIMULATED
+BPS-038,200,Vacant,0.433,True,SIMULATED
+BPS-094,660,Occupied - school,0.302,False,SIMULATED
+BPS-061,270,Occupied - school,0.123,False,SIMULATED
+BPS-032,190,Occupied - school,0.529,False,SIMULATED
+BPS-035,570,Occupied - school,0.22,False,SIMULATED
+BPS-047A,970,Occupied - school,0.171,False,SIMULATED
+BPS-107,410,Occupied - school,0.218,False,SIMULATED
+BPS-029,150,Occupied - school,0.498,False,SIMULATED
+BPS-015,550,Occupied - school,0.357,False,SIMULATED
+BPS-085,410,Occupied - school,0.389,False,SIMULATED
+BPS-081A,230,Occupied - school,0.233,False,SIMULATED
+BPS-113,250,Occupied - school,0.215,False,SIMULATED
+BPS-005,680,Swing space,0.255,False,SIMULATED
+BPS-081B,1050,Administrative/other use,0.2,False,SIMULATED
+BPS-010,60,Administrative/other use,0.515,True,SIMULATED
+BPS-002,220,Administrative/other use,0.288,False,SIMULATED
+BPS-112,380,Occupied - school,0.246,False,SIMULATED
+BPS-071,180,Occupied - school,0.267,False,SIMULATED
+BPS-037,230,Occupied - school,0.158,False,SIMULATED
+BPS-072,190,Occupied - school,0.286,False,SIMULATED
+BPS-018,130,Occupied - school,0.383,False,SIMULATED
+BPS-118,740,Occupied - school,0.163,False,SIMULATED
+BPS-057,190,Occupied - school,0.349,False,SIMULATED
+BPS-027,1120,Occupied - school,0.378,False,SIMULATED
+BPS-043,690,Occupied - school,0.216,False,SIMULATED
+BPS-128,310,Occupied - school,0.253,False,SIMULATED
+BPS-093,100,Occupied - school,0.227,False,SIMULATED
+BPS-116,3720,Occupied - school,0.322,False,SIMULATED
+BPS-014,130,Occupied - school,0.284,False,SIMULATED
+BPS-023,200,Occupied - school,0.306,False,SIMULATED
+BPS-055,580,Occupied - school,0.411,False,SIMULATED
+BPS-003,1040,Leased to partner,0.192,False,SIMULATED
+BPS-068,820,Swing space,0.296,False,SIMULATED
+BPS-013,480,Occupied - school,0.293,False,SIMULATED
+BPS-097,100,Occupied - school,0.307,False,SIMULATED
+BPS-125,580,Occupied - school,0.349,False,SIMULATED
+BPS-131,140,Occupied - school,0.413,False,SIMULATED
+BPS-030,200,Occupied - school,0.3,False,SIMULATED
+BPS-092,1500,Occupied - school,0.152,False,SIMULATED
+BPS-040A,330,Vacant,0.126,False,SIMULATED
+BPS-054,110,Occupied - school,0.365,False,SIMULATED
+BPS-040B,350,Occupied - school,0.186,False,SIMULATED
+BPS-001,1020,Occupied - school,0.199,False,SIMULATED
+BPS-110B,370,Occupied - school,0.155,False,SIMULATED
+BPS-101,1158,Occupied - school,0.112,False,SIMULATED
+BPS-070,160,Occupied - school,0.252,False,SIMULATED
+BPS-034,780,Occupied - school,0.136,False,SIMULATED
+BPS-127,930,Occupied - school,0.12,False,SIMULATED
+BPS-052,220,Occupied - school,0.366,False,SIMULATED
+BPS-095,190,Occupied - school,0.239,False,SIMULATED
+BPS-115,270,Occupied - school,0.364,False,SIMULATED
+BPS-084,120,Leased to partner,0.259,False,SIMULATED
+BPS-123,1290,Occupied - school,0.277,False,SIMULATED
+BPS-126,90,Occupied - school,0.448,False,SIMULATED
+BPS-025,430,Occupied - school,0.046,False,SIMULATED
+BPS-021,640,Vacant,0.211,False,SIMULATED
+BPS-065,120,Occupied - school,0.215,False,SIMULATED
+BPS-130,210,Occupied - school,0.216,False,SIMULATED
+BPS-117,310,Occupied - school,0.306,False,SIMULATED
+BPS-088,200,Occupied - school,0.189,False,SIMULATED
+BPS-022A,190,Occupied - school,0.365,False,SIMULATED
+BPS-022B,390,Administrative/other use,0.522,True,SIMULATED
+BPS-022C,80,Administrative/other use,0.351,True,SIMULATED
+BPS-053,160,Vacant,0.174,False,SIMULATED
+BPS-020,340,Swing space,0.345,False,SIMULATED
+BPS-006,320,Administrative/other use,0.193,False,SIMULATED
+BPS-124,1130,Occupied - school,0.136,False,SIMULATED
+BPS-048,630,Administrative/other use,0.19,False,SIMULATED
+BPS-086,410,Occupied - school,0.27,False,SIMULATED
+BPS-017,520,Occupied - school,0.215,False,SIMULATED
+BPS-109,800,Occupied - school,0.213,False,SIMULATED
+BPS-067,1220,Occupied - school,0.212,False,SIMULATED
+BPS-051,620,Occupied - school,0.229,False,SIMULATED
+BPS-077,900,Leased to partner,0.22,False,SIMULATED
+BPS-121,960,Occupied - school,0.218,False,SIMULATED
+BPS-011A,660,Administrative/other use,0.171,False,SIMULATED
+BPS-096A,330,Occupied - school,0.257,False,SIMULATED
+BPS-096B,80,Occupied - school,0.416,True,SIMULATED
+BPS-011B,760,Swing space,0.306,False,SIMULATED
+BPS-047B,160,Administrative/other use,0.23,False,SIMULATED
+BPS-100,310,Occupied - school,0.387,False,SIMULATED
+BPS-073,260,Occupied - school,0.266,False,SIMULATED
+BPS-044,820,Occupied - school,0.236,False,SIMULATED

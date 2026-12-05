@@ -1,0 +1,565 @@
+BUILDING_ID,OPTION,COST_LOW_USD,COST_HIGH_USD,DURATION_YEARS_LOW,DURATION_YEARS_HIGH,MSBA_PATH,COST_BASIS,SOURCE
+BPS-031,Repair: Poor/Critical systems only,6230000,9340000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-031,Renovate in place,19840000,28110000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-031,Addition / renovation,29470000,38980000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-031,Replace (new building),36890000,47740000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-078,Repair: Poor/Critical systems only,1160000,1740000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-078,Renovate in place,8140000,11520000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-078,Addition / renovation,12080000,15980000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-078,Replace (new building),15130000,19570000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-045A,Repair: Poor/Critical systems only,2060000,3090000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-045A,Renovate in place,13450000,19050000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-045A,Addition / renovation,19980000,26420000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-045A,Replace (new building),25010000,32360000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-012,Repair: Poor/Critical systems only,2660000,3990000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-012,Renovate in place,13380000,18960000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-012,Addition / renovation,19880000,26290000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-012,Replace (new building),24880000,32200000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-087,Repair: Poor/Critical systems only,3200000,4800000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-087,Renovate in place,13410000,19000000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-087,Addition / renovation,19920000,26340000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-087,Replace (new building),24930000,32270000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-099,Repair: Poor/Critical systems only,1870000,2810000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-099,Renovate in place,17980000,25470000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-099,Addition / renovation,26700000,35320000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-099,Replace (new building),33430000,43260000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-079,Repair: Poor/Critical systems only,5410000,8110000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-079,Renovate in place,93240000,132100000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-079,Addition / renovation,138510000,183190000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-079,Replace (new building),173380000,224370000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-041,Repair: Poor/Critical systems only,1820000,2730000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-041,Renovate in place,8470000,12000000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-041,Addition / renovation,12580000,16630000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-041,Replace (new building),15740000,20370000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-033,Repair: Poor/Critical systems only,4460000,6690000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-033,Renovate in place,38180000,54090000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-033,Addition / renovation,56710000,75010000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-033,Replace (new building),70990000,91870000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-110A,Repair: Poor/Critical systems only,8950000,13430000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-110A,Renovate in place,61140000,86610000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-110A,Addition / renovation,90820000,120110000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-110A,Replace (new building),113680000,147120000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-042,Repair: Poor/Critical systems only,5240000,7860000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-042,Renovate in place,26570000,37640000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-042,Addition / renovation,39470000,52200000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-042,Replace (new building),49400000,63930000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-045B,Repair: Poor/Critical systems only,15150000,22730000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-045B,Renovate in place,54340000,76980000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-045B,Addition / renovation,80710000,106750000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-045B,Replace (new building),101030000,130740000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-004A,Repair: Poor/Critical systems only,14010000,21010000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-004A,Renovate in place,49570000,70220000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-004A,Addition / renovation,73630000,97390000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-004A,Replace (new building),92170000,119280000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-049,Repair: Poor/Critical systems only,31030000,46550000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-049,Renovate in place,155610000,220450000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-049,Addition / renovation,231150000,305710000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-049,Replace (new building),289340000,374440000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-119,Repair: Poor/Critical systems only,33710000,50560000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-119,Renovate in place,161460000,228740000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-119,Addition / renovation,239840000,317200000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-119,Replace (new building),300220000,388520000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-059,Repair: Poor/Critical systems only,3050000,4580000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-059,Renovate in place,19000000,26920000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-059,Addition / renovation,28220000,37330000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-059,Replace (new building),35330000,45720000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-009,Repair: Poor/Critical systems only,4750000,7130000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-009,Renovate in place,15900000,22530000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-009,Addition / renovation,23620000,31240000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-009,Replace (new building),29570000,38260000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-060,Repair: Poor/Critical systems only,14900000,22340000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-060,Renovate in place,103780000,147020000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-060,Addition / renovation,154160000,203890000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-060,Replace (new building),192970000,249730000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-106,Repair: Poor/Critical systems only,30440000,45660000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-106,Renovate in place,97110000,137570000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-106,Addition / renovation,144240000,190770000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-106,Replace (new building),180560000,233660000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-080,Repair: Poor/Critical systems only,2150000,3230000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-080,Renovate in place,6520000,9240000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-080,Addition / renovation,9680000,12810000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-080,Replace (new building),12120000,15690000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-076,Repair: Poor/Critical systems only,2340000,3520000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-076,Renovate in place,15640000,22160000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-076,Addition / renovation,23230000,30720000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-076,Replace (new building),29080000,37630000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-056,Repair: Poor/Critical systems only,14450000,21680000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-056,Renovate in place,108870000,154240000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-056,Addition / renovation,161720000,213890000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-056,Replace (new building),202440000,261980000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-026,Repair: Poor/Critical systems only,5650000,8480000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-026,Renovate in place,23370000,33110000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-026,Addition / renovation,34720000,45920000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-026,Replace (new building),43460000,56250000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-075,Repair: Poor/Critical systems only,3350000,5030000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-075,Renovate in place,14140000,20020000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-075,Addition / renovation,21000000,27770000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-075,Replace (new building),26280000,34010000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-058,Repair: Poor/Critical systems only,4030000,6040000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-058,Renovate in place,9550000,13520000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-058,Addition / renovation,14180000,18760000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-058,Replace (new building),17750000,22970000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-008A,Repair: Poor/Critical systems only,6100000,9150000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-008A,Renovate in place,41250000,58440000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-008A,Addition / renovation,61270000,81040000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-008A,Replace (new building),76700000,99250000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-046,Repair: Poor/Critical systems only,10750000,16130000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-046,Renovate in place,67400000,95490000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-046,Addition / renovation,100120000,132420000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-046,Replace (new building),125330000,162190000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-089,Repair: Poor/Critical systems only,2490000,3730000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-089,Renovate in place,12130000,17190000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-089,Addition / renovation,18030000,23840000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-089,Replace (new building),22560000,29200000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-083,Repair: Poor/Critical systems only,4200000,6290000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-083,Renovate in place,16530000,23420000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-083,Addition / renovation,24560000,32480000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-083,Replace (new building),30740000,39780000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-090,Repair: Poor/Critical systems only,16660000,24990000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-090,Renovate in place,58650000,83080000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-090,Addition / renovation,87120000,115220000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-090,Replace (new building),109050000,141120000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-074,Repair: Poor/Critical systems only,3340000,5010000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-074,Renovate in place,97110000,137570000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-074,Addition / renovation,144240000,190770000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-074,Replace (new building),180560000,233660000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-069,Repair: Poor/Critical systems only,7750000,11620000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-069,Renovate in place,36430000,51610000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-069,Addition / renovation,54110000,71570000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-069,Replace (new building),67730000,87660000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-050,Repair: Poor/Critical systems only,1380000,2060000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-050,Renovate in place,13750000,19480000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-050,Addition / renovation,20430000,27020000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-050,Replace (new building),25570000,33090000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-008B,Repair: Poor/Critical systems only,7030000,10540000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-008B,Renovate in place,41250000,58440000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-008B,Addition / renovation,61270000,81040000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-008B,Replace (new building),76700000,99250000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-104,Repair: Poor/Critical systems only,3790000,5690000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-104,Renovate in place,9420000,13350000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-104,Addition / renovation,14000000,18510000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-104,Replace (new building),17520000,22670000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-016,Repair: Poor/Critical systems only,2130000,3190000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-016,Renovate in place,17470000,24750000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-016,Addition / renovation,25950000,34330000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-016,Replace (new building),32490000,42040000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-122,Repair: Poor/Critical systems only,25750000,38620000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-122,Renovate in place,116400000,164900000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-122,Addition / renovation,172910000,228680000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-122,Replace (new building),216440000,280090000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-105,Repair: Poor/Critical systems only,7070000,10600000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-105,Renovate in place,48240000,68340000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-105,Addition / renovation,71660000,94770000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-105,Replace (new building),89700000,116080000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-063,Repair: Poor/Critical systems only,6120000,9180000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-063,Renovate in place,39190000,55530000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-063,Addition / renovation,58220000,77000000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-063,Replace (new building),72880000,94310000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-028,Repair: Poor/Critical systems only,4860000,7290000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-028,Renovate in place,16610000,23530000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-028,Addition / renovation,24670000,32630000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-028,Replace (new building),30880000,39970000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-103,Repair: Poor/Critical systems only,3850000,5770000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-103,Renovate in place,18860000,26720000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-103,Addition / renovation,28020000,37050000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-103,Replace (new building),35070000,45380000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-024,Repair: Poor/Critical systems only,1330000,2000000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-024,Renovate in place,28800000,40800000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-024,Addition / renovation,42780000,56580000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-024,Replace (new building),53550000,69300000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-066,Repair: Poor/Critical systems only,6670000,10000000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-066,Renovate in place,24540000,34760000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-066,Addition / renovation,36450000,48210000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-066,Replace (new building),45630000,59050000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-007,Repair: Poor/Critical systems only,1750000,2620000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-007,Renovate in place,17670000,25040000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-007,Addition / renovation,26250000,34720000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-007,Replace (new building),32860000,42530000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-039,Repair: Poor/Critical systems only,1370000,2050000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-039,Renovate in place,10350000,14660000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-039,Addition / renovation,15370000,20330000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-039,Replace (new building),19240000,24900000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-019,Repair: Poor/Critical systems only,22460000,33690000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-019,Renovate in place,108270000,153380000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-019,Addition / renovation,160820000,212700000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-019,Replace (new building),201310000,260520000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-114,Repair: Poor/Critical systems only,3380000,5080000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-114,Renovate in place,14700000,20830000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-114,Addition / renovation,21840000,28890000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-114,Replace (new building),27340000,35380000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-129,Repair: Poor/Critical systems only,16630000,24940000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-129,Renovate in place,76930000,108980000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-129,Addition / renovation,114270000,151130000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-129,Replace (new building),143040000,185110000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-111,Repair: Poor/Critical systems only,5060000,7590000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-111,Renovate in place,31680000,44880000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-111,Addition / renovation,47060000,62240000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-111,Replace (new building),58900000,76230000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-062,Repair: Poor/Critical systems only,7070000,10610000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-062,Renovate in place,69120000,97930000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-062,Addition / renovation,102680000,135800000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-062,Replace (new building),128530000,166330000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-064,Repair: Poor/Critical systems only,5860000,8780000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-064,Renovate in place,28410000,40250000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-064,Addition / renovation,42210000,55820000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-064,Replace (new building),52830000,68370000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-120,Repair: Poor/Critical systems only,1780000,2670000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-120,Renovate in place,5470000,7750000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-120,Addition / renovation,8130000,10750000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-120,Replace (new building),10170000,13170000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-108,Repair: Poor/Critical systems only,3320000,4980000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-108,Renovate in place,24540000,34770000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-108,Addition / renovation,36450000,48210000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-108,Replace (new building),45630000,59050000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-036,Repair: Poor/Critical systems only,5940000,8910000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-036,Renovate in place,28060000,39750000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-036,Addition / renovation,41680000,55120000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-036,Replace (new building),52170000,67510000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-082,Repair: Poor/Critical systems only,1950000,2930000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-082,Renovate in place,15460000,21910000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-082,Addition / renovation,22970000,30380000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-082,Replace (new building),28750000,37210000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-091,Repair: Poor/Critical systems only,3080000,4610000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-091,Renovate in place,15420000,21850000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-091,Addition / renovation,22910000,30300000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-091,Replace (new building),28670000,37110000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-098,Repair: Poor/Critical systems only,2850000,4270000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-098,Renovate in place,11080000,15700000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-098,Addition / renovation,16460000,21770000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-098,Replace (new building),20600000,26660000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-102,Repair: Poor/Critical systems only,1820000,2730000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-102,Renovate in place,18720000,26520000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-102,Addition / renovation,27800000,36770000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-102,Replace (new building),34800000,45040000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-038,Repair: Poor/Critical systems only,5000000,7500000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-038,Renovate in place,15150000,21470000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-038,Addition / renovation,22510000,29770000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-038,Replace (new building),28180000,36460000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-094,Repair: Poor/Critical systems only,9740000,14610000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-094,Renovate in place,44810000,63480000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-094,Addition / renovation,66560000,88030000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-094,Replace (new building),83310000,107820000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-061,Repair: Poor/Critical systems only,1470000,2200000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-061,Renovate in place,17040000,24140000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-061,Addition / renovation,25310000,33480000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-061,Replace (new building),31680000,41000000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-032,Repair: Poor/Critical systems only,5930000,8900000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-032,Renovate in place,14580000,20660000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-032,Addition / renovation,21660000,28650000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-032,Replace (new building),27120000,35090000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-035,Repair: Poor/Critical systems only,7790000,11680000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-035,Renovate in place,46620000,66050000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-035,Addition / renovation,69250000,91590000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-035,Replace (new building),86690000,112190000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-047A,Repair: Poor/Critical systems only,8010000,12020000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-047A,Renovate in place,66140000,93700000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-047A,Addition / renovation,98250000,129950000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-047A,Replace (new building),122990000,159160000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-107,Repair: Poor/Critical systems only,4910000,7370000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-107,Renovate in place,30870000,43730000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-107,Addition / renovation,45860000,60650000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-107,Replace (new building),57400000,74280000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-029,Repair: Poor/Critical systems only,4050000,6080000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-029,Renovate in place,11020000,15620000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-029,Addition / renovation,16380000,21660000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-029,Replace (new building),20500000,26530000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-015,Repair: Poor/Critical systems only,9500000,14250000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-015,Renovate in place,36590000,51830000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-015,Addition / renovation,54340000,71880000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-015,Replace (new building),68030000,88030000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-085,Repair: Poor/Critical systems only,8150000,12230000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-085,Renovate in place,28930000,40990000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-085,Addition / renovation,42980000,56840000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-085,Replace (new building),53800000,69620000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-081A,Repair: Poor/Critical systems only,2740000,4110000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-081A,Renovate in place,16430000,23270000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-081A,Addition / renovation,24400000,32270000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-081A,Replace (new building),30540000,39520000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-113,Repair: Poor/Critical systems only,3160000,4740000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-113,Renovate in place,19910000,28210000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-113,Addition / renovation,29570000,39110000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-113,Replace (new building),37020000,47910000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-005,Repair: Poor/Critical systems only,9530000,14300000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-005,Renovate in place,52980000,75060000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-005,Addition / renovation,78700000,104090000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-005,Replace (new building),98510000,127490000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-081B,Repair: Poor/Critical systems only,11580000,17370000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-081B,Renovate in place,80450000,113970000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-081B,Addition / renovation,119500000,158050000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-081B,Replace (new building),149590000,193580000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-010,Repair: Poor/Critical systems only,1600000,2400000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-010,Renovate in place,4290000,6070000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-010,Addition / renovation,6370000,8420000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-010,Replace (new building),7970000,10310000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-002,Repair: Poor/Critical systems only,3660000,5490000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-002,Renovate in place,16830000,23840000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-002,Addition / renovation,24990000,33060000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-002,Replace (new building),31290000,40490000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-112,Repair: Poor/Critical systems only,4430000,6640000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-112,Renovate in place,23610000,33450000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-112,Addition / renovation,35080000,46390000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-112,Replace (new building),43910000,56820000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-071,Repair: Poor/Critical systems only,2650000,3970000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-071,Renovate in place,13000000,18420000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-071,Addition / renovation,19310000,25540000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-071,Replace (new building),24170000,31280000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-037,Repair: Poor/Critical systems only,2130000,3200000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-037,Renovate in place,18040000,25550000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-037,Addition / renovation,26790000,35440000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-037,Replace (new building),33540000,43400000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-072,Repair: Poor/Critical systems only,2520000,3770000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-072,Renovate in place,12030000,17050000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-072,Addition / renovation,17870000,23640000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-072,Replace (new building),22370000,28950000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-018,Repair: Poor/Critical systems only,2250000,3380000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-018,Renovate in place,7870000,11150000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-018,Addition / renovation,11690000,15460000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-018,Replace (new building),14630000,18940000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-118,Repair: Poor/Critical systems only,6950000,10430000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-118,Renovate in place,54460000,77150000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-118,Addition / renovation,80900000,106990000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-118,Replace (new building),101260000,131050000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-057,Repair: Poor/Critical systems only,3870000,5800000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-057,Renovate in place,15190000,21520000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-057,Addition / renovation,22570000,29850000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-057,Replace (new building),28250000,36560000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-027,Repair: Poor/Critical systems only,20370000,30550000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-027,Renovate in place,73660000,104350000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-027,Addition / renovation,109420000,144710000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-027,Replace (new building),136960000,177250000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-043,Repair: Poor/Critical systems only,6810000,10210000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-043,Renovate in place,44820000,63490000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-043,Addition / renovation,66580000,88050000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-043,Replace (new building),83340000,107850000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-128,Repair: Poor/Critical systems only,4370000,6550000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-128,Renovate in place,22710000,32170000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-128,Addition / renovation,33730000,44620000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-128,Replace (new building),42230000,54650000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-093,Repair: Poor/Critical systems only,1060000,1600000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-093,Renovate in place,6400000,9070000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-093,Addition / renovation,9510000,12580000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-093,Replace (new building),11900000,15400000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-116,Repair: Poor/Critical systems only,79410000,119110000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-116,Renovate in place,322420000,456760000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-116,Addition / renovation,478920000,633410000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-116,Replace (new building),599490000,775810000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-014,Repair: Poor/Critical systems only,1780000,2670000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-014,Renovate in place,8350000,11830000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-014,Addition / renovation,12400000,16400000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-014,Replace (new building),15520000,20090000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-023,Repair: Poor/Critical systems only,2980000,4470000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-023,Renovate in place,13270000,18800000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-023,Addition / renovation,19710000,26070000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-023,Replace (new building),24670000,31930000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-055,Repair: Poor/Critical systems only,10770000,16160000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-055,Renovate in place,36950000,52340000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-055,Addition / renovation,54880000,72590000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-055,Replace (new building),68700000,88900000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-003,Repair: Poor/Critical systems only,11760000,17650000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-003,Renovate in place,82090000,116300000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-003,Addition / renovation,121940000,161280000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-003,Replace (new building),152640000,197530000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-068,Repair: Poor/Critical systems only,12180000,18270000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-068,Renovate in place,55650000,78840000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-068,Addition / renovation,82670000,109330000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-068,Replace (new building),103480000,133910000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-013,Repair: Poor/Critical systems only,8150000,12220000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-013,Renovate in place,37960000,53780000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-013,Addition / renovation,56390000,74570000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-013,Replace (new building),70580000,91340000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-097,Repair: Poor/Critical systems only,1780000,2670000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-097,Renovate in place,8300000,11760000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-097,Addition / renovation,12330000,16310000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-097,Replace (new building),15440000,19980000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-125,Repair: Poor/Critical systems only,10290000,15440000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-125,Renovate in place,37560000,53220000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-125,Addition / renovation,55800000,73800000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-125,Replace (new building),69850000,90390000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-131,Repair: Poor/Critical systems only,2860000,4300000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-131,Renovate in place,9510000,13480000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-131,Addition / renovation,14130000,18690000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-131,Replace (new building),17690000,22890000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-030,Repair: Poor/Critical systems only,3330000,4990000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-030,Renovate in place,15270000,21640000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-030,Addition / renovation,22690000,30010000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-030,Replace (new building),28400000,36750000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-092,Repair: Poor/Critical systems only,11660000,17490000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-092,Renovate in place,102760000,145580000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-092,Addition / renovation,152650000,201890000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-092,Replace (new building),191080000,247280000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-040A,Repair: Poor/Critical systems only,2600000,3900000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-040A,Renovate in place,27700000,39240000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-040A,Addition / renovation,41140000,54410000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-040A,Replace (new building),51500000,66640000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-054,Repair: Poor/Critical systems only,2080000,3120000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-054,Renovate in place,7800000,11050000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-054,Addition / renovation,11580000,15320000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-054,Replace (new building),14500000,18770000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-040B,Repair: Poor/Critical systems only,3710000,5560000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-040B,Renovate in place,27700000,39240000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-040B,Addition / renovation,41140000,54410000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-040B,Replace (new building),51500000,66640000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-001,Repair: Poor/Critical systems only,10030000,15050000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-001,Renovate in place,70820000,100330000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-001,Addition / renovation,105200000,139140000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-001,Replace (new building),131690000,170420000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-110B,Repair: Poor/Critical systems only,3690000,5530000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-110B,Renovate in place,30570000,43310000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-110B,Addition / renovation,45410000,60060000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-110B,Replace (new building),56840000,73560000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-101,Repair: Poor/Critical systems only,9520000,14280000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-101,Renovate in place,118270000,167550000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-101,Addition / renovation,175680000,232360000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-101,Replace (new building),219910000,284590000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-070,Repair: Poor/Critical systems only,2260000,3390000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-070,Renovate in place,11830000,16760000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-070,Addition / renovation,17570000,23240000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-070,Replace (new building),22000000,28470000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-034,Repair: Poor/Critical systems only,5630000,8450000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-034,Renovate in place,53560000,75880000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-034,Addition / renovation,79570000,105230000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-034,Replace (new building),99600000,128890000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-127,Repair: Poor/Critical systems only,5810000,8720000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-127,Renovate in place,68100000,96470000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-127,Addition / renovation,101150000,133790000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-127,Replace (new building),126620000,163860000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-052,Repair: Poor/Critical systems only,4710000,7060000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-052,Renovate in place,16800000,23800000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-052,Addition / renovation,24960000,33000000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-052,Replace (new building),31240000,40420000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-095,Repair: Poor/Critical systems only,2440000,3660000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-095,Renovate in place,13640000,19320000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-095,Addition / renovation,20250000,26790000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-095,Replace (new building),25350000,32810000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-115,Repair: Poor/Critical systems only,5030000,7550000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-115,Renovate in place,18600000,26350000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-115,Addition / renovation,27620000,36540000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-115,Replace (new building),34580000,44750000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-084,Repair: Poor/Critical systems only,1850000,2770000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-084,Renovate in place,9350000,13250000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-084,Addition / renovation,13890000,18370000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-084,Replace (new building),17390000,22500000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-123,Repair: Poor/Critical systems only,21540000,32320000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-123,Renovate in place,101800000,144210000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-123,Addition / renovation,151210000,199990000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-123,Replace (new building),189280000,244950000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-126,Repair: Poor/Critical systems only,2790000,4190000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-126,Renovate in place,8140000,11530000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-126,Addition / renovation,12090000,15990000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-126,Replace (new building),15140000,19590000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-025,Repair: Poor/Critical systems only,1310000,1960000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-025,Renovate in place,38570000,54650000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-025,Addition / renovation,57300000,75780000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-025,Replace (new building),71720000,92820000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-021,Repair: Poor/Critical systems only,8360000,12540000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-021,Renovate in place,52140000,73870000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-021,Addition / renovation,77450000,102440000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-021,Replace (new building),96950000,125470000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-065,Repair: Poor/Critical systems only,1450000,2170000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-065,Renovate in place,9260000,13120000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-065,Addition / renovation,13760000,18190000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-065,Replace (new building),17220000,22280000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-130,Repair: Poor/Critical systems only,2480000,3730000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-130,Renovate in place,15060000,21330000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-130,Addition / renovation,22370000,29580000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-130,Replace (new building),28000000,36230000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-117,Repair: Poor/Critical systems only,5690000,8540000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-117,Renovate in place,25720000,36440000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-117,Addition / renovation,38210000,50530000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-117,Replace (new building),47820000,61890000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-088,Repair: Poor/Critical systems only,2250000,3370000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-088,Renovate in place,15700000,22240000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-088,Addition / renovation,23320000,30840000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-088,Replace (new building),29190000,37780000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-022A,Repair: Poor/Critical systems only,4870000,7310000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-022A,Renovate in place,17470000,24750000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-022A,Addition / renovation,25950000,34330000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-022A,Replace (new building),32490000,42040000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-022B,Repair: Poor/Critical systems only,10790000,16190000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-022B,Renovate in place,28800000,40800000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-022B,Addition / renovation,42780000,56580000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-022B,Replace (new building),53550000,69300000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-022C,Repair: Poor/Critical systems only,1510000,2270000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-022C,Renovate in place,5740000,8130000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-022C,Addition / renovation,8520000,11270000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-022C,Replace (new building),10670000,13800000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-053,Repair: Poor/Critical systems only,1410000,2110000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-053,Renovate in place,11170000,15830000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-053,Addition / renovation,16600000,21950000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-053,Replace (new building),20780000,26890000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-020,Repair: Poor/Critical systems only,6150000,9230000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-020,Renovate in place,23570000,33390000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-020,Addition / renovation,35010000,46310000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-020,Replace (new building),43830000,56720000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-006,Repair: Poor/Critical systems only,3470000,5200000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-006,Renovate in place,23860000,33800000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-006,Addition / renovation,35440000,46870000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-006,Replace (new building),44360000,57410000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-124,Repair: Poor/Critical systems only,9350000,14030000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-124,Renovate in place,88100000,124800000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-124,Addition / renovation,130860000,173070000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-124,Replace (new building),163800000,211980000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-048,Repair: Poor/Critical systems only,5640000,8470000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-048,Renovate in place,39900000,56520000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-048,Addition / renovation,59260000,78380000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-048,Replace (new building),74180000,96000000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-086,Repair: Poor/Critical systems only,6310000,9470000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-086,Renovate in place,30760000,43580000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-086,Addition / renovation,45700000,60440000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-086,Replace (new building),57200000,74030000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-017,Repair: Poor/Critical systems only,5860000,8790000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-017,Renovate in place,38210000,54130000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-017,Addition / renovation,56750000,75060000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-017,Replace (new building),71040000,91940000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-109,Repair: Poor/Critical systems only,8500000,12760000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-109,Renovate in place,57600000,81600000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-109,Addition / renovation,85560000,113160000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-109,Replace (new building),107100000,138600000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-067,Repair: Poor/Critical systems only,15340000,23000000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-067,Renovate in place,92400000,130900000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-067,Addition / renovation,137250000,181530000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-067,Replace (new building),171810000,222340000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-051,Repair: Poor/Critical systems only,9110000,13660000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-051,Renovate in place,52030000,73700000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-051,Addition / renovation,77280000,102210000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-051,Replace (new building),96740000,125190000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-077,Repair: Poor/Critical systems only,11450000,17170000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-077,Renovate in place,67720000,95940000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-077,Addition / renovation,100600000,133050000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-077,Replace (new building),125920000,162960000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-121,Repair: Poor/Critical systems only,10290000,15430000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-121,Renovate in place,65820000,93240000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-121,Addition / renovation,97770000,129310000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-121,Replace (new building),122380000,158380000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-011A,Repair: Poor/Critical systems only,6900000,10350000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-011A,Renovate in place,51950000,73590000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-011A,Addition / renovation,77160000,102050000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-011A,Replace (new building),96590000,124990000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-096A,Repair: Poor/Critical systems only,4470000,6710000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-096A,Renovate in place,22500000,31880000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-096A,Addition / renovation,33430000,44210000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-096A,Replace (new building),41840000,54150000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-096B,Repair: Poor/Critical systems only,1640000,2450000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-096B,Renovate in place,5530000,7830000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-096B,Addition / renovation,8210000,10860000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-096B,Replace (new building),10270000,13300000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-011B,Repair: Poor/Critical systems only,12780000,19160000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-011B,Renovate in place,54480000,77190000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-011B,Addition / renovation,80930000,107040000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-011B,Replace (new building),101310000,131100000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-047B,Repair: Poor/Critical systems only,2100000,3150000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-047B,Renovate in place,12960000,18360000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-047B,Addition / renovation,19250000,25460000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-047B,Replace (new building),24100000,31180000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-100,Repair: Poor/Critical systems only,5330000,8000000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-100,Renovate in place,19690000,27890000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-100,Addition / renovation,29240000,38680000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-100,Replace (new building),36610000,47370000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-073,Repair: Poor/Critical systems only,3910000,5860000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-073,Renovate in place,19450000,27560000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-073,Addition / renovation,28900000,38220000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-073,Replace (new building),36170000,46810000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-044,Repair: Poor/Critical systems only,10060000,15090000,1,2,"Accelerated Repair Program (roof, windows, boilers)",Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-044,Renovate in place,58050000,82240000,2,3,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-044,Addition / renovation,86230000,114050000,3,4,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED
+BPS-044,Replace (new building),107940000,139690000,4,5,Core Program,Assumed 2026 $/sf ranges for the exercise; not BPS or MSBA estimates,SIMULATED

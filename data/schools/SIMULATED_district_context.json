@@ -1,0 +1,30 @@
+{
+  "SOURCE": "SIMULATED planning context, anchored to the real FY27-31 Boston Capital Plan where noted",
+  "district": "Boston Public Schools",
+  "planning_horizon": "FY2028-FY2032",
+  "real_anchor": {
+    "file": "PUBLIC_capital_plan_fy27.csv",
+    "bps_projects_in_fy27_31_plan": 51,
+    "bps_total_budget_usd": 659927256
+  },
+  "new_capital_capacity_usd_per_year_sim": 180000000,
+  "total_new_capacity_5yr_usd_sim": 900000000,
+  "borrowing_note_sim": "New school borrowing above $900M over five years would need a new City Council vote.",
+  "msba_assumptions_sim": {
+    "reimbursement_rate_assumed": 0.55,
+    "note": "Assumed rate for the exercise. Real rates are set per district by formula; see rules/PUBLIC_963_cmr_2_msba_regulations.pdf.",
+    "next_soi_deadline_sim": "2027-04-09"
+  },
+  "school_committee_priorities_sim": [
+    "Student health and safety first (heat, air quality, water, fire safety)",
+    "Equity: prioritize the oldest buildings and schools with the most low-income students",
+    "Reduce fossil fuel use (Green New Deal for BPS)",
+    "Right-size to enrollment; avoid investing in buildings likely to close",
+    "Every recommendation must be explainable to families at a public meeting"
+  ],
+  "decision_audiences": [
+    "School Committee",
+    "City Council",
+    "Families and community"
+  ]
+}

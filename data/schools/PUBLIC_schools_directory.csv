@@ -1,0 +1,101 @@
+SCHID,NAME,ADDRESS,TOWN_MAIL,TOWN,ZIPCODE,PHONE,GRADES,TYPE,TYPE_DESC,DIST_NAME,DIST_CODE,MA_ADDR_ID,TYPE_DESC2,LAT,LON
+00350080,McKay K-8 School,122 Cottage Street,East Boston,BOSTON,02128,617-635-8510,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35341730,,42.369248,-71.034221
+00350100,Mendell Elementary School,164 School Street,Roxbury,BOSTON,02119,617-635-8234,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35123866,,42.316559,-71.101611
+00350286,Quincy Elementary School,885 Washington Street,Boston,BOSTON,02111,617-635-8497,"PK,K,01,02,03,04,05",ELE,Public Elementary,Boston,00350000,35145770,,42.347979,-71.064921
+00350257,Orchard Gardens K-8 School,906 Albany Street,Roxbury,BOSTON,02119,617-635-1656,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35156108,,42.330275,-71.077909
+00350020,Curley K-8 School,493 Centre Street,Jamaica Plain,BOSTON,02130,617-635-8176,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35028075,,42.318509,-71.112951
+00350690,Snowden International High School,150 Newbury Street,Boston,BOSTON,02116,617-635-9989,"09,10,11,12",SEC,Public Secondary,Boston,00350000,35101353,,42.350579,-71.077971
+00350072,Ellis Elementary School,302 Walnut Avenue,Roxbury,BOSTON,02119,617-635-8257,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35156542,,42.316334,-71.092892
+00350390,Blackstone Elementary School,380 Shawmut Avenue,Boston,BOSTON,02118,617-635-8471,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35341735,,42.340738,-71.072461
+00350200,Harvard-Kent Elementary School,50 Bunker Hill Street,Charlestown,BOSTON,02129,617-635-8358,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35155834,,42.376624,-71.057547
+00350122,Conley Elementary School,450 Poplar Street,Roslindale,BOSTON,02131,617-635-8099,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35111886,,42.274799,-71.127051
+00350215,Bradley Elementary School,110 Beachview Road,East Boston,BOSTON,02128,617-635-8422,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35156543,,42.391621,-71.00505
+00350515,Charlestown High School,240 Medford Street,Charlestown,BOSTON,02129,617-635-9914,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35093717,,42.380119,-71.061071
+00350560,Boston Latin School,78 Avenue Louis Pasteur,Boston,BOSTON,02115,617-635-8895,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35006853,,42.337899,-71.101691
+00350182,Hurley K-8 School,70 Worcester Street,Boston,BOSTON,02118,617-635-8489,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35171998,,42.338867,-71.07775
+00350505,Brighton High School,25 Warren Street,Brighton,BOSTON,02135,617-635-9873,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35143127,,42.349089,-71.145491
+00350190,Kilmer K-8 School,35 Baker Street,West Roxbury,BOSTON,02132,617-635-8060,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35155933,,42.271892,-71.162595
+00350426,Henderson K-12 Inclusion School Upper,18 Croftland Avenue,Dorchester,BOSTON,02124,617-635-6365,"02,03,04,05,06,07,08,09,10,11,12",MID,Public Middle,Boston,00350000,35157177,,42.281262,-71.06957
+00350530,East Boston High School,86 White Street,East Boston,BOSTON,02128,617-635-9896,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35158032,,42.380957,-71.034921
+00350546,Boston Arts Academy,174 Ipswich Street,Boston,BOSTON,02215,617-635-6470,"09,10,11,12",SEC,Public Secondary,Boston,00350000,35364447,,42.356558,-71.069423
+00350096,Eliot K-8 Innovation School,16 Charter Street,Boston,BOSTON,02113,617-635-8545,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35155912,,42.366109,-71.053371
+00350135,Grew Elementary School,40 Gordon Avenue,Hyde Park,BOSTON,02136,617-635-8715,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35065383,,42.256769,-71.127321
+00350116,Roosevelt K-8 School,95 Needham Road,Hyde Park,BOSTON,02136,617-635-8676,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35156583,,42.243214,-71.124184
+00350545,Boston Latin Academy,205 Townsend Street,Dorchester,BOSTON,02121,617-635-9957,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35136467,,42.316159,-71.084501
+00350004,Lyon Elementary School,50 Beechcroft Street,Brighton,BOSTON,02135,617-635-7945,"K,01,02,03,04,05,06,08",ELE,Public Elementary,Boston,00350000,35013381,,42.351079,-71.161501
+00350328,Kenny Elementary School,19 Oakton Avenue,Dorchester,BOSTON,02122,617-635-8789,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35157885,,42.28655,-71.053192
+00350575,O'Bryant School of Math & Science,55 Malcolm X Blvd,Roxbury,BOSTON,02120,617-635-9932,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35088754,,42.331014,-71.08793
+00350167,Holland Elementary School,85 Olney Street,Dorchester,BOSTON,02121,617-635-8832,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35157476,,42.305618,-71.073859
+00350183,Lee K-8 School,155 Talbot Avenue,Dorchester,BOSTON,02124,617-635-8687,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35157132,,42.292025,-71.080518
+00350537,Madison Park Technical Vocational High School,75 Malcolm X Blvd,Roxbury,BOSTON,02120,617-635-8970,"09,10,11,12",SEC,Public Secondary,Boston,00350000,35347576,,42.331918,-71.09088
+00350036,Carter School,396 Northhampton Street,Boston,BOSTON,02118,617-635-9832,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35158036,,42.340577,-71.083885
+00350535,English High School,144 McBride Street,Jamaica Plain,BOSTON,02130,617-635-8979,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35093388,,42.306009,-71.109601
+00350009,East Boston Early Education Center,135 Gove Street,East Boston,BOSTON,02128,617-635-6456,"PK,K,01",ELE,Public Elementary,Boston,00350000,35157440,,42.369676,-71.03412
+00350166,John F Kennedy School,7 Bolster Street,Jamaica Plain,BOSTON,02130,617-635-8127,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35157141,,42.321785,-71.105839
+00350360,Channing Elementary School,35 Sunnyside Street,Hyde Park,BOSTON,02136,617-635-8722,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35132633,,42.251629,-71.133321
+00350154,Chittick Elementary School,154 Ruskindale Road,Mattapan,BOSTON,02126,617-635-8652,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35169350,,42.267256,-71.104782
+00350021,Beethoven Elementary School,5125 Washington Street,West Roxbury,BOSTON,02132,617-635-8149,"PK,K,01,02",ELE,Public Elementary,Boston,00350000,35145597,,42.263439,-71.156131
+00350153,Hennigan Elementary School,200 Heath Street,Jamaica Plain,BOSTON,02130,617-635-8264,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35072327,,42.325873,-71.106755
+00350010,Haynes Early Education Center,263 Blue Hill Avenue,Roxbury,BOSTON,02119,617-635-6446,"PK,K,01",ELE,Public Elementary,Boston,00350000,35341731,,42.315139,-71.078883
+00350264,Kennedy Patrick J Elementary School,242 Bennington Street,East Boston,BOSTON,02128,617-635-8466,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35158033,,42.378545,-71.03048
+00350062,Guild Elementary School,195 Leyden Street,East Boston,BOSTON,02128,617-635-8523,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35341729,,42.388543,-71.004168
+00350074,Dearborn STEM Academy,36 Winthrop Street,Roxbury,BOSTON,02119,617-635-8412,"07,08,09,10,11,12",MID,Public Middle,Boston,00350000,35419888,,42.32638,-71.080877
+00350375,Edison Elementary School,60 Glenmont Road,Brighton,BOSTON,02135,617-635-8436,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35064478,,42.345589,-71.160191
+00350691,Hernandez Elementary School,61 School Street,Roxbury,BOSTON,02119,617-635-8187,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35157246,,42.313938,-71.09812
+00350156,Otis Elementary School,218 Marion Street,East Boston,BOSTON,02128,617-635-8372,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35090016,,42.375279,-71.033891
+00350540,Fenway High School,67 Alleghany Street,Roxbury,BOSTON,02120,617-635-9911,"09,10,11,12",SEC,Public Secondary,Boston,00350000,35156968,,42.330627,-71.099184
+00350015,Higginson Inclusion K0-2 School,160 Harrishof Street,Roxbury,BOSTON,02119,617-635-8247,"PK,K,01,02",ELE,Public Elementary,Boston,00350000,35158037,,42.317704,-71.092099
+00350657,TechBoston Academy,9 Peacevale Road,Dorchester,BOSTON,02124,617-635-1615,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35156118,,42.285447,-71.076042
+00350541,Another Course To College,612 Metropolitan Avenue,Hyde Park,BOSTON,02136,617-635-8865,"09,10,11,12",SEC,Public Secondary,Boston,00350000,35094975,,42.265239,-71.117811
+00350377,Higginson/Lewis K-8 School,131 Walnut Avenue,Roxbury,BOSTON,02119,617-635-8247,"03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35156540,,42.320948,-71.08631
+00350750,Horace Mann School for the Deaf Hard of Hearing,28 Walker Street,Charlestown,BOSTON,02129,617-635-8534,"PK,K,01,02,03,04,05,06,07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35155841,,42.379072,-71.067231
+00350366,Russell Elementary School,750 Columbia Road,Dorchester,BOSTON,02125,617-635-8803,"PK,K,01,02,03,04,05",ELE,Public Elementary,Boston,00350000,35156536,,42.320382,-71.059549
+00350581,Community Academy of Science and Health,11 Charles Street,Dorchester,BOSTON,02122,617-635-8950,"09,10,11,12",SEC,Public Secondary,Boston,00350000,35158184,,42.300798,-71.06177
+00350003,Baldwin Early Learning Pilot Academy,121 Corey Road,Brighton,BOSTON,02135,617-635-8409,"PK,K,01",ELE,Public Elementary,Boston,00350000,35042588,,42.342039,-71.140511
+00350262,Lyndon K-8 School,20 Mount Vernon Street,West Roxbury,BOSTON,02132,617-635-6824,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35099035,,42.282999,-71.158371
+00350346,Warren-Prescott K-8 School,50 School Street,Charlestown,BOSTON,02129,617-635-8346,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35123798,,42.377999,-71.064431
+00350138,Holmes Elementary School,40 School Street,Dorchester,BOSTON,02124,617-635-8681,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35158183,,42.296788,-71.0756
+00350507,Boston International High School & Newcomers Academy,100 Maxwell Street,Dorchester,BOSTON,02124,617-635-9373,"09,10,11,12",SEC,Public Secondary,Boston,00350000,35093115,,42.281419,-71.080911
+00350014,Shaw-Taylor Elementary School,429 Norfolk Street,Dorchester,BOSTON,02124,617-635-8777,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35157286,,42.282121,-71.08684
+00350558,Ruth Batson Academy,315 Mt Vernon Street,Dorchester,BOSTON,02125,617-635-8937,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35098954,,42.317879,-71.043143
+00350258,Ohrenberger School,175 West Boundary Road,West Roxbury,BOSTON,02132,617-635-8157,"03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35017268,,42.260759,-71.149611
+00350326,Gardner Pilot Academy,30 Athol Street,Allston,BOSTON,02134,617-635-8365,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35005912,,42.360769,-71.134111
+00350231,Perkins Elementary School,50 Burke Street,South Boston,BOSTON,02127,617-635-8601,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35155138,,42.331319,-71.050541
+00350380,Young Achievers Elementary School,20 Outlook Road,Mattapan,BOSTON,02126,617-635-6804,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35156539,,42.282315,-71.095002
+00350184,Manning Elementary School,130 Louders Lane,Jamaica Plain,BOSTON,02130,617-635-8102,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35087516,,42.305589,-71.131491
+00350370,Trotter Elementary School,135 Humboldt Avenue,Dorchester,BOSTON,02121,617-635-8225,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35157886,,42.31574,-71.087841
+00350229,Tobin K-8 School,40 Smith Street,Roxbury,BOSTON,02120,617-635-8393,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35128191,,42.333019,-71.098291
+00350240,Murphy K-8 School,1 Worrell Street,Dorchester,BOSTON,02122,617-635-8781,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35160937,,42.294213,-71.049204
+00350008,Ellison-Parks Early Education School,108 Babson Street,Mattapan,BOSTON,02126,617-635-7680,"PK,K,01,02,03",ELE,Public Elementary,Boston,00350000,35007425,,42.271789,-71.091891
+00350755,Boston Collaborative High School,215 Dorchester St,South Boston,BOSTON,02127,617-635-8035,"09,10,11,12",SEC,Public Secondary,Boston,00350000,35158034,,42.333774,-71.050883
+00350146,Condon K-8 School,200 D Street,South Boston,BOSTON,02127,617-635-8608,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35155787,,42.338026,-71.052151
+00350016,Mattahunt Elementary School,123 Alabama Street,Mattapan,BOSTON,02126,617-635-8792,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35444172,,42.275833,-71.103033
+00350549,Margarita Muniz Academy,20 Child Street,Boston,BOSTON,02130,617-470-6907,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35032172,,42.307269,-71.114291
+00350374,Winship Elementary School,54 Dighton Street,Brighton,BOSTON,02135,617-635-8399,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35156277,,42.347602,-71.155349
+00350278,Bates Elementary School,426 Beech Street,Roslindale,BOSTON,02131,617-635-8064,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35013219,,42.277769,-71.135331
+00350066,Alighieri Dante Montessori School,37 Gove Street,East Boston,BOSTON,02128,617-635-8529,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35155835,,42.371409,-71.037701
+00350376,King Elementary School,77 Lawrence Avenue,Dorchester,BOSTON,02121,617-635-8212,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35084553,,42.3113,-71.076197
+00350363,Melvin H. King South End Academy,90 Warren Avenue,Boston,BOSTON,02116,617-635-9976,"PK,K,01,02,03,04,05,06,07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35143079,,42.344369,-71.073521
+00350077,Haley Pilot School,570 American Legion Highway,Roslindale,BOSTON,02131,617-635-8169,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35003119,,42.286759,-71.107721
+00350304,Mason Elementary School,150 Norfolk Avenue,Roxbury,BOSTON,02119,617-635-8405,"PK,K,01,02,03,04,05",ELE,Public Elementary,Boston,00350000,35156896,,42.326134,-71.071255
+00350308,Greenwood Sarah K-8 School,186 Glenway Street,Dorchester,BOSTON,02121,617-635-8710,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35064735,,42.296967,-71.080212
+00350012,Boston Teachers Union Elementary Pilot School,25 Walk Hill Street,Jamaica Plain,BOSTON,02130,617-635-7717,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35141634,,42.294639,-71.115941
+00350525,Albert D Holland School of Technology,60 Washington Street,Dorchester,BOSTON,02121,617-635-9837,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35146124,,42.306859,-71.081641
+00350656,Mario Umana Academy,312 Border Street,East Boston,BOSTON,02128,617-635-8481,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35155833,,42.378386,-71.040458
+00350302,Adams Elementary School,165 Webster Street,East Boston,BOSTON,02128,617-635-8383,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35157402,,42.365563,-71.03489
+00350181,Tynan Elementary School,650 E. Fourth Street,South Boston,BOSTON,02127,617-635-8641,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35155903,,42.334896,-71.038508
+00350141,O'Donnell Elementary School,33 Trenton Street,East Boston,BOSTON,02128,617-635-8454,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35157153,,42.378089,-71.038011
+00350001,Lee Academy,25 Dunbar Avenue,Dorchester,BOSTON,02124,617-635-8618,"PK,K,01,02,03",ELE,Public Elementary,Boston,00350000,35049880,,42.286749,-71.072721
+00350243,Hale Elementary School,51 Cedar Street,Roxbury,BOSTON,02119,617-635-8205,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35341422,,42.325517,-71.091082
+00350378,Mildred Avenue K-8 School,5 Mildred Avenue,Mattapan,BOSTON,02126,617-635-1642,"PK,K,01,02,03,04,05,06,07,08",ELE,Public Elementary,Boston,00350000,35095309,,42.276055,-71.091199
+00350227,Mather Elementary School,1 Parish Street,Dorchester,BOSTON,02122,617-635-8757,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35346667,,42.308397,-71.061017
+00350088,Everett Elementary School,71 Pleasant Street,Dorchester,BOSTON,02125,617-635-8778,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35157406,,42.313688,-71.05977
+00350542,New Mission High School,655 Metropolitan Avenue,Hyde Park,BOSTON,02136,617-635-6437,"07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35094996,,42.262859,-71.117861
+00350543,Greater Egleston High School,80 School Street,Roxbury,BOSTON,02119,617-635-6429,"09,10,11,12",SEC,Public Secondary,Boston,00350000,35347564,,42.314129,-71.099291
+00350565,Quincy Upper School,900 Washington Street,Boston,BOSTON,02111,617-635-8940,"06,07,08,09,10,11,12",SEC,Public Secondary,Boston,00350000,35156238,,42.347598,-71.063903
+00350255,Perry Elementary School,745 East 7th Street,South Boston,BOSTON,02127,617-635-8840,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35157405,,42.332121,-71.030199
+00350237,Mozart Elementary School,236 Beech Street,Roslindale,BOSTON,02131,617-635-8082,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35013164,,42.281229,-71.141051
+00350266,Henderson K-12 Inclusion School Lower,1669 Dorchester Avenue,Dorchester,BOSTON,02122,617-635-8725,"PK,K,01",ELE,Public Elementary,Boston,00350000,35155836,,42.293967,-71.062221
+00350548,Boston Adult Tech Academy,20 Church Street,Back Bay,BOSTON,02116,617-635-1542,"11,12",SEC,Public Secondary,Boston,00350000,35344994,,42.348687,-71.068117
+00350017,Sarah Roberts Elementary School,105 Cummins Highway,Boston,BOSTON,02131,617-635-8131,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35044806,,42.28363,-71.12493
+00350110,Frederick Elementary School,270 Columbia Road,Dorchester,BOSTON,02121,617-635-1650,"PK,K,01,02,03,04,05,06",ELE,Public Elementary,Boston,00350000,35156797,,42.30905,-71.07541

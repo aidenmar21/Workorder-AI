@@ -1,0 +1,17 @@
+{
+  "label": "UNVERIFIED, NOT CALLED. Boston-area vendor suggestions compiled from public vendor/trade-association pages by Research Bot (2026-12-05). Phones are as published; school-district rates, licensing, insurance, CORI and BPS vendor status were NOT verified.",
+  "vendors": [
+    { "trade": "Roofing", "name": "Crown Contracting (Dedham)", "phone": "617-894-8686", "note": "Says it works as institutional roofer for Boston-area campuses and municipalities", "source_url": "https://www.ccroof.com/about/who-we-help" },
+    { "trade": "Roofing", "name": "Corolla Roofing (Boston/Brookline/Winthrop)", "phone": "(617) 561-1333", "note": "Commercial flat roofs incl. schools", "source_url": "https://www.corollaroofing.com/commercial-roof-replacement" },
+    { "trade": "Roofing", "name": "Rowland Roofing Systems", "phone": "617-362-8337", "note": "TPO/edge-metal project for a private school", "source_url": "https://www.rowlandrrsinc.com/20-newton-st-brookline" },
+    { "trade": "HVAC", "name": "Associated Mechanical Services (AMS), Woburn", "phone": "781-937-8100", "note": "Institutional central plants and boilers; 24-hr", "source_url": "https://amsboston.com/capabilities/" },
+    { "trade": "HVAC", "name": "Syntegra Services", "phone": "(781) 646-4900", "note": "Educational facilities page; HVAC, plumbing, electrical; 24/7", "source_url": "https://www.syntegraservices.com/educational-facilities/" },
+    { "trade": "HVAC", "name": "Boiler Equipment, Inc.", "phone": "(781) 344-3700", "note": "Commercial boilers/HVAC, 24/7; no school experience stated", "source_url": "https://boilerequipment.net/" },
+    { "trade": "Electrical", "name": "Systems Electrical Services (Chelsea)", "phone": "(617) 466-0920", "note": "Educational, institutional and municipal projects; fire alarm service", "source_url": "https://systemselectricalservices.com/" },
+    { "trade": "Electrical", "name": "T&T Electrical Contractors / Prior Engineering", "phone": "617.381.0500", "note": "Schools/universities project experience", "source_url": "https://www.tt-electric.com/services.php" },
+    { "trade": "Electrical", "name": "Atlantic Power & Light (Boston)", "phone": "617.436.2758", "note": "Commercial work incl. schools and public housing", "source_url": "https://www.atlanticpowerandlight.com/" },
+    { "trade": "Plumbing", "name": "P.J. Kennedy & Sons (Boston)", "phone": "(617) 446-8000", "note": "Education market page; 24-hr service", "source_url": "https://greaterbostonpca.com/contractor-directory/listing/pj-kennedy-sons/" },
+    { "trade": "Plumbing", "name": "Robert W. Irvine & Sons (Lynn)", "phone": "(781) 581-0464", "note": "Serves schools and housing authorities; DCAMM certified", "source_url": "https://irvineandsons.com/" },
+    { "trade": "Plumbing", "name": "Maguire Company (Newton)", "phone": "(617) 527-2345", "note": "Serves schools, libraries, hospitals", "source_url": "https://www.maguirecompany.com/construction" }
+  ]
+}
