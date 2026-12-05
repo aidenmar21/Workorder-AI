@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   BadgeCheck,
@@ -13,6 +13,7 @@ import {
   Search,
   SquarePen,
 } from "lucide-react";
+import { Dashboard } from "@/components/Dashboard";
 import { FloorPlan, type Pin } from "@/components/FloorPlan";
 import { nearestBuilding } from "@/lib/geo";
 import { dayLabel, money, when } from "@/lib/format";
@@ -65,6 +66,11 @@ type Ticket = {
     schoolDistrictCapNote: string;
     systemRepairUsd: number | null;
     conditionLabel: string | null;
+    laborHours?: number;
+    materialUsd?: number;
+    laborCostUsd?: number;
+    etaDays?: number;
+    crew?: string;
   };
 };
 
@@ -115,6 +121,8 @@ export function Shell({ view }: { view: View }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [justFiled, setJustFiled] = useState<string | null>(null);
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const seenIds = useRef<Set<string> | null>(null);
   const [note, setNote] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [sampleId, setSampleId] = useState("");
@@ -175,7 +183,7 @@ export function Shell({ view }: { view: View }) {
     const timer = window.setInterval(() => {
       if (document.activeElement?.closest("[data-hold]")) return;
       void loadQueue(buildingId);
-    }, 5000);
+    }, 3000);
     return () => window.clearInterval(timer);
   }, [buildingId, loadQueue]);
 
@@ -183,6 +191,20 @@ export function Shell({ view }: { view: View }) {
     if (openId) void loadDetail(openId);
     else setDetail(null);
   }, [openId, loadDetail]);
+
+  useEffect(() => {
+    if (!queue) return;
+    const ids = queue.tickets.map((ticket) => ticket.id);
+    if (seenIds.current) {
+      const fresh = queue.tickets.filter((ticket) => !seenIds.current?.has(ticket.id) && ticket.origin === "report");
+      if (fresh[0]) {
+        setHighlightId(fresh[0].id);
+        setOpenId(fresh[0].id);
+        setJustFiled(fresh[0].id);
+      }
+    }
+    seenIds.current = new Set(ids);
+  }, [queue]);
 
   const building = buildings.find((item) => item.id === buildingId);
   const handle = shortHandle(queue?.building.name || building?.name || "quincy");
@@ -395,7 +417,35 @@ export function Shell({ view }: { view: View }) {
           </label>
         </header>
 
-        <div className="column">
+        {view === "desk" ? (
+          <Dashboard
+            tickets={feed}
+            pins={pins}
+            selectedId={openId}
+            highlightId={highlightId ?? justFiled}
+            detail={openId && detail?.ticket.id === openId ? detail : null}
+            actor={actor}
+            reason={reason}
+            ack={ack}
+            busy={busy}
+            error={error}
+            onSelect={(id) => {
+              setOpenId(id);
+              setPinId(id);
+            }}
+            setActor={setActor}
+            setReason={setReason}
+            setAck={setAck}
+            onQuotes={() => {
+              if (openId) void requestQuotes(openId);
+            }}
+            onDecide={(action, quoteId) => {
+              if (openId) void decide(openId, action, quoteId);
+            }}
+          />
+        ) : null}
+
+        <div className={view === "desk" ? "column desk-narrow" : "column"}>
           <label className="building-select mobile-only">
             <select value={buildingId} onChange={(event) => setBuildingId(event.target.value)} aria-label="Building">
               {buildings.map((item) => (

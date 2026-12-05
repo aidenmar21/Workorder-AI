@@ -115,10 +115,9 @@ export function rankBuilding(tickets: RawTicket[], systems: SystemRow[], today?:
       today,
       room: ticket.room,
     });
-    const single = singleTicketEstimate(
-      median(materialsByType.get(issue.id) ?? []) ?? 210,
-      median(hoursByType.get(issue.id) ?? []) ?? 2.5,
-    );
+    const materialMedian = median(materialsByType.get(issue.id) ?? []) ?? 210;
+    const hoursMedian = median(hoursByType.get(issue.id) ?? []) ?? 2.5;
+    const single = singleTicketEstimate(materialMedian, hoursMedian);
     const recommendation = recommend({
       issue,
       singleEstimateUsd: single,
@@ -127,6 +126,8 @@ export function rankBuilding(tickets: RawTicket[], systems: SystemRow[], today?:
       sameTypeCount: countByType.get(issue.id) ?? 0,
       sameTypeOpen: openByType.get(issue.id) ?? 0,
       tradeOpen2026: openByTrade.get(ticket.trade) ?? 0,
+      medianHours: hoursMedian,
+      medianMaterialUsd: materialMedian,
     });
     const point = locate(ticket.description, ticket.room, ticket.zoneId);
     const trade = KNOWN_TRADES.has(ticket.trade as Trade) ? ticket.trade : issue.trade;

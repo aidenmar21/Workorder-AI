@@ -2,7 +2,7 @@
 
 A photo-to-work-order desk for Boston Public Schools facilities. The demo school is **Josiah Quincy Elementary** (`BPS-123`, 885 Washington Street).
 
-A staff member photographs something broken. The app prefills the issue, trade, and urgency. The room comes from a QR code or a tap on a floor schematic. GPS only confirms the nearest school. The facilities desk ranks open work by an explainable score, recommends in-house or outsource, and records a person’s approval or denial of simulated quotes.
+On a phone, a staff member walks through four steps: a photo, the detected issue, a short description with the room, and a pin on the school. On a wide screen the desk is a queue, the Quincy floor plan, and the selected ticket. In-house jobs show a simulated labor and materials estimate. Outsourced jobs can place a simulated call to three vendors. A person approves or denies. Nothing is dialed for real.
 
 ## Run
 
@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Report: http://localhost:3000/report?building=BPS-123&room=214. Desk: http://localhost:3000/?building=BPS-123. Floor plan: `/plan`. Approvals: `/approvals`.
+Open http://localhost:3000. Phone report: http://localhost:3000/report?building=BPS-123&room=214. Wide desk (about 1440px or more): http://localhost:3000/?building=BPS-123. A screen recording is at `docs/demo/workorder-ai-demo.mp4`.
 
 The first request seeds a local SQLite file at `data/app.db` (gitignored) from the CSVs in `data/`. New reports are appended there and show up on the desk within a few seconds.
 

@@ -125,6 +125,20 @@ export function procurementBand(statute: Statute, estimateUsd: number): Procurem
   };
 }
 
+const SLA_DAYS: Record<string, number> = {
+  life: 1,
+  security: 1,
+  health: 2,
+  access: 3,
+  ops: 5,
+  cosmetic: 10,
+};
+
+/** Simulated target, not a promise. Backlog adds a little time when the trade is busy. */
+export function etaDays(tier: string, tradeOpen2026: number): number {
+  return (SLA_DAYS[tier] ?? 5) + Math.min(8, Math.floor(tradeOpen2026 / 3));
+}
+
 export type Recommendation = {
   path: "in-house" | "outsource";
   /** True when the path came from a rule in this file, which it always does. */
@@ -137,6 +151,11 @@ export type Recommendation = {
   procurement: ProcurementBand;
   systemRepairUsd: number | null;
   conditionLabel: string | null;
+  laborHours: number;
+  materialUsd: number;
+  laborCostUsd: number;
+  etaDays: number;
+  crew: string;
 };
 
 function isCampaign(issue: Issue, conditionLabel: string | null, sameTypeCount: number, sameTypeOpen: number): boolean {
@@ -158,6 +177,8 @@ export function recommend(input: {
   sameTypeCount: number;
   sameTypeOpen: number;
   tradeOpen2026: number;
+  medianHours?: number;
+  medianMaterialUsd?: number;
 }): Recommendation {
   const campaign = isCampaign(input.issue, input.conditionLabel, input.sameTypeCount, input.sameTypeOpen);
   const campaignUsd = SIMULATED_CAMPAIGN_USD[input.issue.id] ?? 0;
@@ -211,6 +232,9 @@ export function recommend(input: {
     ? `Simulated campaign allowance of $${campaignUsd.toLocaleString("en-US")}, not a bid. Single-ticket estimate from median material plus ${SIMULATED_LABOR_RATE_USD}/hour simulated labor was $${Math.round(input.singleEstimateUsd).toLocaleString("en-US")}.`
     : `Simulated single-ticket estimate: median material of closed tickets of this type, plus median hours times $${SIMULATED_LABOR_RATE_USD}/hour. The labor rate is not in the file.`;
 
+  const laborHours = input.medianHours ?? 2.5;
+  const laborCostUsd = Math.round(laborHours * SIMULATED_LABOR_RATE_USD);
+  const materialUsd = input.medianMaterialUsd ?? Math.max(0, Math.round(input.singleEstimateUsd - laborCostUsd));
   return {
     path,
     ruleNotAField: true,
@@ -222,6 +246,11 @@ export function recommend(input: {
     procurement,
     systemRepairUsd: input.systemRepairUsd,
     conditionLabel: input.conditionLabel,
+    laborHours,
+    materialUsd,
+    laborCostUsd,
+    etaDays: etaDays(input.issue.tier, input.tradeOpen2026),
+    crew: laborHours > 4 ? `2 ${input.issue.trade} technicians` : `1 ${input.issue.trade} technician`,
   };
 }
 

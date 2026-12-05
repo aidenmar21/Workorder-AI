@@ -93,6 +93,11 @@ function round50(amount: number): number {
   return Math.max(50, Math.round(amount / 50) * 50);
 }
 
+/** Same price the simulated roster returns, so a scripted call matches the quote card. */
+export function quoteAmount(vendorId: string, estimateUsd: number): number {
+  return round50(estimateUsd * (FACTOR[vendorId] ?? 1));
+}
+
 function pickRoster(trade: Trade, licensedJob: boolean): Vendor[] {
   const low = SIMULATED_VENDORS.find((vendor) => vendor.id === "low-bid")!;
   if (licensedJob && (trade === "Elevator" || trade === "Life safety")) {
@@ -133,7 +138,7 @@ export const simulatedRoster: QuoteProvider = {
         vendorId: vendor.id,
         vendorName: vendor.name,
         address: vendor.address,
-        amountUsd: round50(input.estimateUsd * (FACTOR[vendor.id] ?? 1)),
+        amountUsd: quoteAmount(vendor.id, input.estimateUsd),
         quotedOn: input.quotedOn,
         responded: true,
         responsible: responsibility.ok,

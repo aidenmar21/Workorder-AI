@@ -331,6 +331,56 @@ img { max-width: 100%; display: block; }
 .tabbar svg { width: 20px; height: 20px; }
 .mobile-only { display: none; }
 
+.capture {
+  min-height: 240px;
+  border-radius: 16px;
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--muted);
+  overflow: hidden;
+}
+.capture img { width: 100%; height: 240px; object-fit: cover; }
+.samples.big { margin-top: 12px; }
+.samples.big button { width: 64px; }
+.samples.big img { height: 52px; width: 64px; }
+.chips-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dots { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: #e6e6e6; display: block; }
+.dots i.on { background: var(--brand); }
+.phone { width: min(430px, 100%); margin: 0 auto; padding: 8px 16px 32px; min-height: 100vh; }
+.minimap { width: 100%; height: auto; border-radius: 12px; }
+.track { display: flex; gap: 8px; margin-top: 12px; }
+.track span { flex: 1; text-align: center; font-size: 12px; color: var(--muted); border-top: 2px solid #e6e6e6; padding-top: 6px; }
+.track span.on { color: var(--brand); border-top-color: var(--brand); }
+.board { display: none; }
+.board h2 { font-size: 16px; font-weight: 650; margin: 0 0 8px; }
+.board h3 { font-size: 14px; margin: 12px 0 4px; }
+.qitem {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 8px;
+  text-align: left;
+  padding: 8px 4px;
+  border-radius: 12px;
+}
+.qitem.on { background: #fff; }
+.qitem.fresh { box-shadow: inset 3px 0 0 var(--brand); }
+.vendor { background: #fff; border-radius: 12px; padding: 8px; margin: 8px 0; }
+.queue-col, .detail-col, .plan-col { max-height: calc(100vh - 96px); overflow: auto; }
+@media (min-width: 1180px) {
+  .desk-narrow { display: none; }
+  .board {
+    display: grid;
+    width: min(1400px, calc(100% - 28px));
+    margin: 0 auto 28px;
+    grid-template-columns: 300px minmax(0, 1fr) 340px;
+    gap: 12px;
+    align-items: start;
+  }
+}
 @media (max-width: 800px) {
   .side { display: none; }
   .tabbar { display: flex; }

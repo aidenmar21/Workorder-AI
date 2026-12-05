@@ -304,6 +304,11 @@ export type TicketView = {
     systemRepairUsd: number | null;
     conditionLabel: string | null;
     ruleNotAField: true;
+    laborHours: number;
+    materialUsd: number;
+    laborCostUsd: number;
+    etaDays: number;
+    crew: string;
   };
 };
 
@@ -358,6 +363,11 @@ function toView(ticket: RankedTicket, photoPath: string | null): TicketView {
       systemRepairUsd: ticket.recommendation.systemRepairUsd,
       conditionLabel: ticket.recommendation.conditionLabel,
       ruleNotAField: true,
+      laborHours: ticket.recommendation.laborHours,
+      materialUsd: ticket.recommendation.materialUsd,
+      laborCostUsd: ticket.recommendation.laborCostUsd,
+      etaDays: ticket.recommendation.etaDays,
+      crew: ticket.recommendation.crew,
     },
   };
 }

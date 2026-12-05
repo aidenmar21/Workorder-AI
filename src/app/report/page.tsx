@@ -1,5 +1,5 @@
-import { Shell } from "@/components/Shell";
+import { PhoneReport } from "@/components/PhoneReport";
 
 export default function ReportPage() {
-  return <Shell view="report" />;
+  return <PhoneReport />;
 }
