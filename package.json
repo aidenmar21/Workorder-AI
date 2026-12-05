@@ -1,29 +1,24 @@
 {
   "name": "workorder-ai",
   "version": "1.0.0",
-  "private": true,
-  "description": "Photo-to-work-order desk for Boston Public Schools facilities. Hackathon demo at Josiah Quincy Elementary.",
+  "description": "Workorder AI: photo-based school maintenance reporting; Grok triages urgency, routes in-house vs outsourced, and estimates cost (Grokathon schools dataset)",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "start": "node --env-file-if-exists=.env server/app.js",
+    "reset": "node --env-file-if-exists=.env scripts/reset.js",
+    "demo": "node --env-file-if-exists=.env scripts/reset.js",
+    "test:api": "node --env-file-if-exists=.env --test --test-concurrency=1 tests/classifier.test.js tests/estimate.test.js tests/qa-fixes.test.js tests/phase1.test.js tests/css.test.js tests/demo.test.js tests/api.test.js",
+    "test:e2e": "playwright test",
+    "test": "npm run test:api && npm run test:e2e"
   },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
   "dependencies": {
-    "@fontsource/inter": "^5.3.0",
-    "@fontsource/public-sans": "^5.2.5",
-    "@fontsource/source-serif-4": "^5.2.5",
-    "lucide-react": "^1.88.0",
-    "next": "^15.5.6",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "typescript": "^5.7.2",
-    "vitest": "^3.2.4"
+    "@playwright/test": "^1.65.2"
   }
 }

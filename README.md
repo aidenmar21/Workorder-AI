@@ -1,112 +1,81 @@
 # Workorder AI
 
-A photo-to-work-order desk for Boston Public Schools facilities. The demo school is **Josiah Quincy Elementary** (`BPS-123`, 885 Washington Street).
+Staff pick a room and snap a photo. Grok writes the work order, merges repeat reports of the same problem, judges **urgency by impact**, decides **In-house or Outsourced**, and gives a **cost estimate** (an estimated quote for outsourced jobs). Admins get one job list sorted most-urgent-first and collect phone quotes for outsourced jobs. Calls are simulated until real telephony credentials are configured.
 
-On a phone, a staff member walks through four steps: a photo, the detected issue, a short description with the room, and a pin on the school. On a wide screen the desk is a queue, the Quincy floor plan, and the selected ticket. In-house jobs show a simulated labor and materials estimate. Outsourced jobs can place a simulated call to three vendors. A person approves or denies. Nothing is dialed for real.
+Data: `data/schools/` was downloaded from https://github.com/Enlaye/Grokathon/tree/main/data/schools (CSV/JSON files only; the large energy CSV, sqlite copy and PDFs were skipped).
+- Floor maps: room numbers found in `SIMULATED_work_orders.csv` per building (floor = first digit). These are schematic, not architectural plans. The default building is Boston Latin Academy (BPS-049).
+- Cost comparables: rows of `SIMULATED_work_orders.csv` with labor hours and material cost. Total = material + hours × `LABOR_RATE_USD`, which is an assumption because the dataset has hours but no rates.
+- Equity / enrollment: `DERIVED_school_buildings.csv`. Priorities: `SIMULATED_district_context.json`.
+
+## Setup
+```bash
+npm install
+npx playwright install --with-deps chromium   # only for e2e tests
+cp .env.example .env                          # then paste your XAI_API_KEY (never commit .env)
+```
 
 ## Run
+```bash
+npm run reset     # fresh state (in demo mode: reloads the sample jobs). There is no reset button in the UI
+npm start         # http://localhost:3000  (PORT to change)
+npm run demo      # same as reset: reload the sample jobs into the running app
+```
+`npm run reset` works whether or not the server is running. If a server is up for this `VAR_DIR` (port in `var/server.json`, or `$PORT`, default 3000), the script calls `POST /api/admin/reset` so the live database handle is closed and reopened in-process. If no server is reachable, it resets the SQLite files (`var/app.db`, `-wal`, `-shm`) and `var/uploads` directly. Do not delete `app.db` by hand while the server is running — that leaves stale data or can crash the process.
 
-Node.js 22 or newer.
+**Demo mode** (`DEMO_MODE=1` in `.env`, the default): the app opens with 8 pre-written sample jobs (3 outsourced, 5 in-house, labeled "Sample data"; no Grok calls), the report form offers sample photos, and **every report you file is pinned to the top** of its page with a "Your report" tag (newest first), above the sample jobs. Set `DEMO_MODE=0` for real use. With `NODE_ENV=production` or `ALLOW_RESET=0`, `POST /api/admin/reset` returns 403 and `npm run reset` refuses to run.
 
-```sh
-npm install
-npm run dev
+## Pages
+| Page | For | What it does |
+|---|---|---|
+| `#/` | everyone | Pick: Report a problem or Admin. |
+| `#/report` | staff, phone-first | 2 steps: pick the room → take a photo (opens the camera on phones) + optional note → **Send**. Grok does the rest (`POST /api/reports/quick`): write-up, duplicate check (auto-links at ≥70% confidence), urgency, team, price. The confirmation shows the urgency and when to expect action. |
+| `#/admin/in-house` | admins | **Admin**, tab 1 (`#/admin` opens here). Each in-house job has **🔔 Notify employees**: tells the district team for that trade (electricians, plumbers, HVAC…) to handle it within the urgency window; in demo mode it is logged in the history, not sent.  Jobs the district's own team fixes. **No quotes.** Most urgent first, each row says when to act ("Within 1–2 school days"). Open / Done. |
+| `#/admin/outsourced` | admins | **Admin**, tab 2.  Contractor jobs with Grok's **estimated quote** (or the chosen quote). Most urgent first. Open / Done. |
+| `#/job/<id>` | admins | Three answers up top: **Urgency** (why; change it), **Who fixes it** (why; one-click switch), **Estimated quote / cost**. Outsourced jobs then show **Get the actual quote**: set the number once, press **📞 Call for actual quote**, check the script, confirm; the quote appears under *Quotes received* and can be chosen. Other vendors (Grok web search, manual numbers) and *Enter a quote yourself* are folded below. Staff photos and Grok's write-up follow; scope, must-include items, internal cost, pricing sources and history are under **More options**. |
+
+Old links (`#/admin/...`, `#/needs-review`, `#/wo/<id>`, `#/demo`) redirect. Earlier UI versions are kept in `backup/`.
+
+## Tests (live Grok calls; each suite starts its own server on a fresh temp DB)
+```bash
+npm run test:api   # node:test: unit + classifier + CSS contrast/mobile rules + idempotency + live-Grok API checks (incl. server restart and CLI reset)
+npm run test:e2e   # Playwright headless (tests/ui.spec.js): phone staff flow at 390px, admin desktop, quotes, demo mode
 ```
 
-Open http://localhost:3000. Phone report: http://localhost:3000/report?building=BPS-123&room=214. Wide desk (about 1440px or more): http://localhost:3000/?building=BPS-123. A screen recording is at `docs/demo/workorder-ai-demo.mp4`.
+## Environment variables
+| Var | Default | Purpose |
+|---|---|---|
+| `XAI_API_KEY` | (required) | xAI key for all Grok calls. Read from the environment only. |
+| `GROK_MODEL` | `grok-4.20-0309-non-reasoning` | Triage (incl. photo vision), dedupe, routing, estimates, call scripts, simulated vendor role-play |
+| `GROK_SEARCH_MODEL` | = `GROK_MODEL` | Vendor search via xAI Responses API `web_search` tool (live web) |
+| `PORT` | 3000 | HTTP port |
+| `VAR_DIR` / `DB_PATH` | `./var`, `./var/app.db` | SQLite + uploaded photos |
+| `LABOR_RATE_USD` | 95 | Assumed loaded labor rate for comparables |
+| `MIN_COMPARABLES` | 5 | Below this, the estimate shows "Insufficient data" |
+| `MAX_ESTIMATE_USD` | 1000000 | Server rejects Grok ranges whose high exceeds this |
+| `MAX_RANGE_RATIO` | 20 | Server rejects Grok ranges wider than this multiple (high/low) |
+| `DEMO_MODE` | `1` | Sample jobs, sample photos, your reports pinned on top. `0` for real use |
+| `DEMO_CALL_NUMBER` | empty | Number **Call for actual quote** dials (can also be set in the app; saved in the database) |
+| `TELEPHONY_PROVIDER` | `simulated` | `twilio` dials for real **only if** `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` are set |
+| `NODE_ENV` | unset | `production` disables `POST /api/admin/reset` (403) and `npm run reset` |
+| `ALLOW_RESET` | on | Set `0` to disable the reset endpoint in any environment |
 
-The first request seeds a local SQLite file at `data/app.db` (gitignored) from the CSVs in `data/`. New reports are appended there and show up on the desk within a few seconds.
+## Behaviour notes
+- **Colors:** cool slate base; cool hues for categories and actions (indigo = brand, buttons, In-house; teal = Outsourced); warm hues only for urgency (red = Emergency, orange = High, slate = Normal, sage = Low), so attention goes to what is urgent. All pairs ≥ 4.5:1, checked in `tests/css.test.js`.
+- **Errors are inline:** a message appears next to the field that needs fixing (`role="alert"`, `aria-invalid`, `aria-describedby`), and what was typed is kept. Toasts are only for confirmations. They live in one `aria-live="polite"` region, stay inside the viewport on phones, and are cleared when you move to another page.
+- **Status is never color only:** urgency and team are always written out next to their color; rooms with open jobs say "1 open" / "2 open".
+- **Double taps are safe:** buttons disable while a request is in flight, and every `POST /api/...` from the UI carries an `Idempotency-Key`. The server stores the first successful (2xx) response for the key for 24 hours, replays it for repeats (`Idempotent-Replay: true`), makes a concurrent duplicate wait for the first request, and answers `422` if a key is reused for a different request. Requests without the header behave as before. A failed network request is retried with the same key.
+- **Design tokens:** all colors are `:root` variables in `public/styles.css`.
+- **Mobile:** form controls are 16px (no iOS zoom), the modal uses `88dvh`, hover styles only apply on hover-capable devices, buttons are at least 44px tall on touch screens or narrow windows, nav links wrap whole instead of splitting mid-word, and the page never scrolls sideways at 390px (wide tables scroll inside their card).
+- **Photo required:** every report must include a photo. Send stays disabled until one is attached, and the API rejects reports without one.
+- **Dedupe:** Grok compares a new report with the **open** work orders in the same room. On the one-step staff path it links automatically when confident (≥ 0.7); the more reports a job has, the more impact it carries. The server rejects `link_to` unless the target is Open, in the same building and room.
+- **Triage (Grok):** every job gets `urgency` (Emergency / High / Normal / Low) judged by **impact**: safety risk, how many people are affected (room < floor < building), whether damage spreads, whether teaching is blocked, repeat reports. Plus `urgency_reason`, a team (`in_house` or `outsourced`, always one of the two) with a reason, and `needs_inspection` when the cause is unknown (leaks, odors, noises, intermittent faults; not for obvious failures like a light out). Re-runs when a report is linked or the scope is confirmed. An admin-set urgency is kept. Without Grok, a rule of thumb routes licensed trades (roofing, elevator, life safety) outside and flags the job to inspect.
+- **Estimates:** Grok prices every job from `data/public_benchmarks.json` (public price pages and hourly rates, labeled estimates not quotes) and the SIMULATED past tickets. Outsourced jobs show an **estimated quote**; in-house jobs an estimated cost. When the job is flagged to inspect first, Grok prices a **diagnostic visit** instead (`kind: "diagnostic"`) until the scope is confirmed. Moving a job between teams re-prices it. The server rejects ranges with `low ≤ 0`, `high < low`, `high > MAX_ESTIMATE_USD` or `high/low > MAX_RANGE_RATIO`, and any range not backed by a cited benchmark or comparable.
+- **Scope:** comes only from Grok's triage (`scope_clarity`) or an admin "Confirm scope"; routing no longer flips it automatically.
+- **Admin cost override:** an admin can enter an internal cost for a job (labeled, reason logged). Ranking cost basis order: selected quote > admin cost override > Grok estimate midpoint. Grok's estimate is always kept visible. The demo uses it on the in-house comparison job (WO-0004) to pin its cost between the roof job's Grok-estimate and $4,500-quote values, so the rank swap is deterministic regardless of Grok's exact estimate.
+- **Suggested vendors:** `data/seed_vendors.json` (Boston roofing/HVAC/electrical/plumbing, from public pages) can be added to a work order by trade. They are labeled "Unverified, not called", never approved and never dialed.
+- **Sorting:** one list across both teams: admin priority override first, then urgency, then impact points per $1k (impact = urgency, health/safety, asset protection, area, equity %, linked reports; cost = chosen quote > internal cost > Grok estimate midpoint). Jobs with no price yet are listed after the ranked ones.
+- **Calls:** a number must be approved **for that work order**, and the server checks this. The UI shows the number and Grok's script before dialing, and dialing requires that preview token. Mode is diagnostic pricing when scope is unconfirmed and a repair quote once it is confirmed. Each call captures price, inclusions, exclusions and availability.
+- **Simulated personas** (fake numbers): `+1-555-0101` = Vendor A, $3,000, excludes access equipment. `+1-555-0102` = Vendor B, $4,500, includes it. These two demo persona quotes stay in the scope-difference comparison (still labeled SIMULATED). Any other number in simulated mode, including `+1-555-0100` ("my test number"), gets a Grok role-played vendor answer tagged **Simulated test call**. Test-call quotes are excluded from the comparable comparison and cannot be selected for ranking. Replace the test number with your own in the UI if you want to try a real number (still simulated unless Twilio is configured).
 
-```sh
-npm test
-npm run typecheck
-```
-
-## Environment
-
-Copy `.env.example` to `.env.local`.
-
-| Variable | Purpose |
-|---|---|
-| `XAI_API_KEY` | Optional. Vision prefill through the xAI API. |
-| `XAI_BASE_URL` | Default `https://api.x.ai/v1` (OpenAI-compatible). |
-| `XAI_VISION_MODEL` | Default `grok-4.7` (image input). |
-| `QUOTE_PROVIDER` | `simulated` only. Any other value refuses to run. |
-
-With no key, bundled sample photos and filename or note rules still prefill the form. An unrecognized photo becomes “General repair” so the trade can be changed with one tap. The demo does not depend on the network.
-
-## Deploy on Vercel
-
-The app does not use a writable database. Seed CSVs load into memory on the server, and a report filed in the docked phone also lands in the desk through this browser (`localStorage` and a `BroadcastChannel`), so the demo does not depend on server memory.
-
-```sh
-npm install
-npm run build
-```
-
-Import the repo in Vercel and leave the framework as Next.js. No environment variables are required. Set `XAI_API_KEY` only if you want Grok to read real photos. `npm run build` succeeds with none set.
-
-## Data and labels
-
-Files are copied from the public organizer repo [Enlaye/Grokathon](https://github.com/Enlaye/Grokathon), `data/schools/`. Nothing in those files was rewritten.
-
-| Label | What |
-|---|---|
-| **Derived** | `DERIVED_school_buildings.csv` — name, address, latitude, longitude, year, 2015 condition, SY2026 enrollment, BERDO site EUI and ENERGY STAR on the building row. |
-| **Simulated** | `SIMULATED_work_orders.csv` (18,969 tickets, 141 buildings) and `SIMULATED_building_systems.csv`. Also the labor rate, campaign dollar allowances, vendor roster, and quote calls. |
-| **Public** | The procurement thresholds: [M.G.L. c.30B §4](https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIII/Chapter30B/Section4), [c.149 §44A](https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter149/Section44A), [c.30 §39M](https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIII/Chapter30/Section39M). |
-
-Quincy’s SY2026 enrollment (719) is also stored on Quincy Upper modulars (`BPS-126`). The desk says so. Do not add the two rows.
-
-The floor plan is a schematic of spaces named in Quincy tickets (floors 1–3, stairs, library, gym, cafeteria, auditorium, north wing, 1960s addition, main corridor, boiler room, main entrance, play yard, perimeter, rooms 100–417). There is no CAD file in the data.
-
-## Score
-
-Sort by urgency tier, then by score. Walking distance is not in the score. It only orders a technician’s route.
-
-`score = U + S + C + R + A`
-
-- **U** urgency: life safety 100, security 90, health/heat/water 80, accessibility 70, operations 40, cosmetic 15.
-- **S** who is affected: building-wide outage +40, instructional rooms or a floor +15, stair/corridor/entrance +10, closet or storage 0.
-- **C** system condition at that building: Critical +20, Poor +10, otherwise 0.
-- **R** repeat: +15 if another ticket of the same type at the building opened in the previous 30 days.
-- **A** age: +1 per day, capped at 20, as of 29 November 2026 (the last date in the file) for tickets opened on or before that day.
-
-Worked Quincy examples as of that date: boiler lockout `WO-S-015588` = 146, steam traps in rooms 310–313 `WO-S-015585` = 140, roof drain `WO-S-015664` = 85, lights in room 209 `WO-S-015797` = 55. A front door that will not lock is security and outranks a closet door. Tickets opened before 2026 that are still not closed are flagged as stale simulated backlog and hidden until asked for.
-
-## In-house, outsource, procurement
-
-The ticket file has **no** in-house or contractor field. The desk applies a rule:
-
-1. Elevator, wheelchair lift, fire alarm, and sprinkler go out. No staffing file shows those licenses in-house.
-2. A repeating steam-trap, uneven-heat, or active roof-leak job on a Poor or Critical system uses a **simulated** campaign estimate ($18,500 or $22,000), which is above $10,000 even though historical material cost is not.
-3. Otherwise an estimate at or above $10,000 goes out.
-4. A trade with 8 or more still-open 2026 tickets at the building is treated as jammed, except boiler resets and life-safety grounds work.
-5. Everything else routine and under $10,000 stays in-house.
-
-Single-ticket estimates use the median material and hours of closed tickets of that type, plus a **simulated** labor rate of $85 an hour. That rate is not in the file.
-
-Statute by work:
-
-- Building repair (most trades): c.149. Under $10,000 sound business practices. $10,000–$50,000: public notice and at least three written responses. $50,000.01–$150,000: sealed bids under c.30 §39M. Over $150,000: c.149 filed sub-bids.
-- Grounds and site work: c.30 §39M. Written responses through $50,000, then competitive bids.
-- Supplies or services under c.30B: a **school district** may use written quotations through **$100,000** (other municipal departments stop at $50,000). Over $100,000: advertised bids under c.30B §5.
-
-Award is to the lowest **responsible** quote. The simulated roster includes a cheaper firm that is not prequalified. A person approves or denies. The model never awards.
-
-## Privacy
-
-The report screen says not to photograph students. A note or file name that looks like a person is rejected, and a vision call that reports a face is rejected. Rejected photos are not stored. GPS coordinates are used only in the browser to name the nearest school and are not written to the database.
-
-## Limits
-
-- Vendor contact is simulated. `QUOTE_PROVIDER` will not dial anyone.
-- The floor plan is not a measured drawing.
-- Campaign prices and the labor rate are labeled assumptions, not bids and not the system repair costs in the simulated systems file.
-- Quincy heat complaints in meeting minutes are not loaded here. The systems file does say heating distribution is Poor, with steam traps failing.
-- On a laptop the database is a file. A serverless host would not keep it.
-
-## Docs
-
-- Two-minute demo: `docs/demo-script.md`
-- Submission blurb: `docs/submission-description.md`
+- **Call for actual quote:** pressing the button approves that number **for that job only** (logged), shows the number and Grok's script, and nothing dials until you confirm. This is a demo: the call is simulated by Grok playing the vendor, and its quote is labeled.
+- **Switching teams re-prices:** moving a job between In-house and Outsourced re-runs Grok's estimate for the new team (an outside quote vs. an internal cost).

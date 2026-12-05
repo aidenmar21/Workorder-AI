@@ -1,0 +1,28 @@
+{
+  "label": "PUBLIC BENCHMARK ESTIMATES: order-of-magnitude ranges from public marketing/aggregator pages (national or Boston homeowner / small-commercial pricing). NOT school-district contract rates, NOT quotes. Compiled by Research Bot review 2026-12-05.",
+  "hourly_rates_usd": [
+    { "id": "rate_boston_electrician", "trade": "Electrical", "low": 58, "high": 115, "unit": "per hour", "source_url": "https://www.angi.com/articles/how-much-does-it-cost-hire-electrician/ma/boston" },
+    { "id": "rate_elevator_tech", "trade": "Elevator", "low": 175, "high": 300, "unit": "per hour (2-4 h minimum)", "source_url": "https://elevatorblueprint.com/blog/elevator-repair-cost/" },
+    { "id": "rate_commercial_hvac", "trade": "HVAC", "low": 75, "high": 125, "unit": "per hour (national)", "source_url": "https://homerepairdispatch.com/commercial-hvac-maintenance/" }
+  ],
+  "benchmarks": [
+    { "id": "roof_seam_reseal", "trade": "Roofing", "job": "Commercial flat-roof seam reseal, 50-200 linear ft", "low": 1800, "high": 7500, "excludes": "access equipment (lift/scaffold), interior ceiling repair", "source_url": "https://commercialroofingsa.com/costs/commercial-roof-repair-cost/" },
+    { "id": "roof_large_patch", "trade": "Roofing", "job": "Commercial flat-roof large membrane patch (3-25 sq ft)", "low": 1500, "high": 5000, "excludes": "access equipment (lift/scaffold)", "source_url": "https://springfieldroofing.com/blog/commercial-roof-repair-cost/" },
+    { "id": "roof_flashing_fix", "trade": "Roofing", "job": "Roof flashing repair (single run)", "low": 450, "high": 1200, "excludes": "access equipment (lift/scaffold)", "source_url": "https://theroofingbrief.com/commercial-flat-roof-repair/" },
+    { "id": "roof_per_sf", "trade": "Roofing", "job": "Commercial flat-roof repair priced per sq ft of repaired area", "low": 3, "high": 14, "unit": "per sq ft", "excludes": "access equipment (lift/scaffold)", "source_url": "https://theroofingbrief.com/commercial-flat-roof-repair/" },
+    { "id": "light_ballast", "trade": "Electrical", "job": "Light ballast / lamp / fixture repair or swap", "low": 90, "high": 200, "source_url": "https://www.angi.com/articles/light-fixture-repair-cost.htm", "also": ["https://oneanddoneprep.com/cost-to-replace-ballast/ ($75-$200)"] },
+    { "id": "light_fixture_install", "trade": "Electrical", "job": "Replace / install a light fixture (Boston)", "low": 143, "high": 571, "source_url": "https://www.angi.com/articles/how-much-does-it-cost-install-lighting-fixture/ma/boston" },
+    { "id": "outlet_repair", "trade": "Electrical", "job": "Outlet repair / replacement (Boston)", "low": 230, "high": 345, "source_url": "https://www.angi.com/articles/how-much-does-it-cost-hire-electrician/ma/boston" },
+    { "id": "toilet_clog", "trade": "Plumbing", "job": "Clogged toilet / toilet repair (Boston)", "low": 95, "high": 650, "source_url": "https://www.angi.com/articles/how-much-should-toilet-repairs-cost/ma/boston" },
+    { "id": "pipe_leak", "trade": "Plumbing", "job": "Leaking pipe / sink leak repair (Boston)", "low": 271, "high": 921, "source_url": "https://www.angi.com/articles/cost-to-repair-leaking-pipe/ma/boston" },
+    { "id": "thermostat", "trade": "HVAC", "job": "Thermostat replace / install", "low": 114, "high": 265, "source_url": "https://www.angi.com/articles/how-much-does-it-cost-install-thermostat.htm" },
+    { "id": "boiler_diagnostic", "trade": "HVAC", "job": "Commercial boiler diagnostic / service call", "low": 200, "high": 400, "source_url": "https://facilitiesmaintenance.org/systems/commercial-boiler-repair/" },
+    { "id": "boiler_ignition", "trade": "HVAC", "job": "Commercial boiler ignition / flame sensor repair", "low": 300, "high": 900, "source_url": "https://facilitiesmaintenance.org/systems/commercial-boiler-repair/" },
+    { "id": "boiler_circulator", "trade": "HVAC", "job": "Commercial boiler circulator pump repair", "low": 500, "high": 1800, "source_url": "https://facilitiesmaintenance.org/systems/commercial-boiler-repair/" },
+    { "id": "exit_sign", "trade": "Life safety", "job": "Exit sign repair / replace, installed", "low": 150, "high": 600, "source_url": "https://danburyrenovation.com/how-much-does-exit-sign-cost/" },
+    { "id": "elevator_callback", "trade": "Elevator", "job": "Elevator callback / reset visit", "low": 300, "high": 600, "source_url": "https://elevatorblueprint.com/blog/elevator-callback-cost/" },
+    { "id": "elevator_door_operator", "trade": "Elevator", "job": "Elevator door operator repair", "low": 500, "high": 3000, "source_url": "https://elevatorblueprint.com/blog/elevator-repair-cost/" },
+    { "id": "elevator_controller", "trade": "Elevator", "job": "Elevator controller repair/replacement", "low": 1500, "high": 5000, "source_url": "https://elevatorblueprint.com/blog/elevator-repair-cost/" },
+    { "id": "elevator_hydraulic", "trade": "Elevator", "job": "Hydraulic elevator system repair", "low": 2000, "high": 8000, "source_url": "https://qualityelevator.com/24-hour-elevator-repair-service/" }
+  ]
+}
