@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Report: http://localhost:3000/report?building=BPS-123&room=214. Desk: http://localhost:3000/admin?building=BPS-123.
+Open http://localhost:3000. Report: http://localhost:3000/report?building=BPS-123&room=214. Desk: http://localhost:3000/?building=BPS-123. Floor plan: `/plan`. Approvals: `/approvals`.
 
 The first request seeds a local SQLite file at `data/app.db` (gitignored) from the CSVs in `data/`. New reports are appended there and show up on the desk within a few seconds.
 

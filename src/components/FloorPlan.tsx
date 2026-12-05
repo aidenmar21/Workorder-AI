@@ -11,15 +11,6 @@ export type Pin = {
   label: string;
 };
 
-const FILL: Record<string, string> = {
-  life: "#8d2f2a",
-  security: "#8a5a12",
-  health: "#1d4e89",
-  access: "#5c3d7a",
-  ops: "#1d5c45",
-  cosmetic: "#6e675c",
-};
-
 export function FloorPlan({
   pins,
   selectedId,
@@ -34,68 +25,58 @@ export function FloorPlan({
   const placed = pins.map((pin) => {
     const twins = pins.filter((other) => Math.abs(other.x - pin.x) < 4 && Math.abs(other.y - pin.y) < 4);
     const index = Math.max(0, twins.findIndex((other) => other.id === pin.id));
-    return { ...pin, cx: pin.x + (index % 4) * 8, cy: pin.y + Math.floor(index / 4) * 8 };
+    return { ...pin, cx: pin.x + (index % 4) * 7, cy: pin.y + Math.floor(index / 4) * 7 };
   });
 
   return (
     <div>
-      <div className="plan-scroll">
-        <svg className="plan" viewBox="0 0 988 640" role="img" aria-label="Schematic of Josiah Quincy Elementary. Not a CAD plan.">
-          <rect width="988" height="640" fill="#f7f4ec" />
-          <text x="16" y="18" fontSize="13" fontFamily="Source Serif 4, Georgia, serif">
-            Floor 1
-          </text>
-          <text x="340" y="18" fontSize="13" fontFamily="Source Serif 4, Georgia, serif">
-            Floor 2
-          </text>
-          <text x="664" y="18" fontSize="13" fontFamily="Source Serif 4, Georgia, serif">
-            Floor 3
-          </text>
-          {ZONES.map((zone) => (
-            <g key={zone.id}>
-              <rect
-                x={zone.x}
-                y={zone.y}
-                width={zone.w}
-                height={zone.h}
-                fill={zone.kind === "utility" ? "#efe6d4" : zone.kind === "site" ? "#e7efe4" : "#fffdf8"}
-                stroke="#1a3348"
-                strokeWidth={zone.kind === "circulation" ? 1.4 : 1}
-                onClick={() => onPickZone?.(zone)}
-                style={{ cursor: onPickZone ? "pointer" : "default" }}
-              />
-              <text x={zone.x + 6} y={zone.y + 16} fontSize="11" fill="#1c1915">
-                {zone.label}
-              </text>
-            </g>
-          ))}
-          {placed.map((pin) => (
-            <g key={pin.id} onClick={() => onPickPin?.(pin.id)} style={{ cursor: onPickPin ? "pointer" : "default" }}>
-              <circle
-                cx={pin.cx}
-                cy={pin.cy}
-                r={selectedId === pin.id ? 8 : 6}
-                fill={FILL[pin.tier] ?? "#1a3348"}
-                stroke={selectedId === pin.id ? "#1c1915" : "#fff"}
-                strokeWidth="2"
-              >
-                <title>{pin.label}</title>
-              </circle>
-            </g>
-          ))}
-          <text x="16" y="632" fontSize="11" fill="#5c564c">
-            Schematic stand-in, not to scale and not a CAD plan. Spaces are the ones named in simulated Quincy tickets.
-          </text>
-        </svg>
-      </div>
+      <svg className="plan" viewBox="0 0 988 640" role="img" aria-label="Schematic of Josiah Quincy Elementary. Not a measured plan.">
+        <rect width="988" height="640" fill="#f7f7f7" rx="12" />
+        <text x="20" y="22" fontSize="12" fill="#9a9a9a">
+          Floor 1
+        </text>
+        <text x="344" y="22" fontSize="12" fill="#9a9a9a">
+          Floor 2
+        </text>
+        <text x="668" y="22" fontSize="12" fill="#9a9a9a">
+          Floor 3
+        </text>
+        {ZONES.map((zone) => (
+          <g key={zone.id} onClick={() => onPickZone?.(zone)} style={{ cursor: onPickZone ? "pointer" : "default" }}>
+            <rect
+              x={zone.x}
+              y={zone.y}
+              width={zone.w}
+              height={zone.h}
+              rx="8"
+              fill="#ffffff"
+              stroke="#e6e6e6"
+            />
+            <text x={zone.x + 8} y={zone.y + 16} fontSize="10" fill="#8d8d8d">
+              {zone.label}
+            </text>
+          </g>
+        ))}
+        {placed.map((pin) => (
+          <g key={pin.id} onClick={() => onPickPin?.(pin.id)} style={{ cursor: onPickPin ? "pointer" : "default" }}>
+            <circle
+              cx={pin.cx}
+              cy={pin.cy}
+              r={selectedId === pin.id ? 7 : 5}
+              fill={selectedId === pin.id ? "#111" : "#5b4dff"}
+            >
+              <title>{pin.label}</title>
+            </circle>
+          </g>
+        ))}
+      </svg>
       {onPickZone ? (
-        <details>
-          <summary className="small">Or pick a named space</summary>
-          <div className="zone-list" aria-label="Spaces">
+        <details className="tiny">
+          <summary>Named spaces</summary>
+          <div className="actions">
             {ZONES.map((zone) => (
-              <button key={zone.id} type="button" className="mini" onClick={() => onPickZone(zone)}>
+              <button key={zone.id} type="button" className="pill ghost" onClick={() => onPickZone(zone)}>
                 {zone.label}
-                {zone.floor >= 1 && zone.floor <= 3 ? ` · floor ${zone.floor}` : ""}
               </button>
             ))}
           </div>
