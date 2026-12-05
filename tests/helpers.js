@@ -4,9 +4,9 @@ const os = require('os');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 
-async function startServer(port, varDir) {
+async function startServer(port, varDir, env = {}) {
   varDir = varDir || fs.mkdtempSync(path.join(os.tmpdir(), 'sf-'));
-  const proc = spawn(process.execPath, [path.join(ROOT, 'server', 'app.js')], { env: { ...process.env, PORT: String(port), VAR_DIR: varDir }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const proc = spawn(process.execPath, [path.join(ROOT, 'server', 'app.js')], { env: { ...process.env, PORT: String(port), VAR_DIR: varDir, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = ''; proc.stdout.on('data', d => log += d); proc.stderr.on('data', d => log += d);
   const base = `http://localhost:${port}`;
   for (let i = 0; i < 100; i++) {

@@ -9,6 +9,11 @@ const fs = require('fs');
 const path = require('path');
 const dbm = require('../server/db');
 
+if (process.env.NODE_ENV === 'production') {
+  console.error('Refusing to reset: NODE_ENV=production. Reset is a developer tool and is disabled in production.');
+  process.exit(1);
+}
+
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.RESET_HOST || '127.0.0.1';
 
@@ -29,7 +34,7 @@ async function resetViaHttp(port) {
   try {
     const res = await fetch(`http://${HOST}:${port}/api/admin/reset`, { method: 'POST', signal: ctrl.signal });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+    if (!res.ok) { const e = new Error(body.error || `HTTP ${res.status}`); e.fromServer = true; throw e; }
     return body;
   } finally { clearTimeout(t); }
 }
@@ -42,6 +47,8 @@ async function resetViaHttp(port) {
     console.log(`Fresh state: reset via the running server at http://${HOST}:${port}` +
       (info.pid ? ` (pid ${info.pid})` : '') + `. Database: ${dbm.DB_PATH}`);
   } catch (e) {
+    // A server answered but refused (for example reset is disabled there): never fall back to deleting its files.
+    if (e.fromServer) { console.error(`Reset refused by the running server on port ${port}: ${e.message}`); process.exit(1); }
     dbm.reset();
     console.log(`Fresh state: database files reset at ${dbm.DB_PATH} (no reachable server on port ${port}: ${e.message})`);
   }

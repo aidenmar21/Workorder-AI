@@ -16,6 +16,42 @@ grok.setLogger(l => { try { db().prepare('INSERT INTO grok_log (ts,purpose,model
 
 const app = express();
 app.use(express.json({ limit: '15mb' }));
+
+// ---- Idempotency (double taps, retries on flaky Wi-Fi) ----
+// A client may send `Idempotency-Key: <opaque id>` on any POST under /api. The first request with a key runs
+// normally; its 2xx response is stored in SQLite. A repeat with the same key and the same request replays the stored
+// response (header `Idempotent-Replay: true`) instead of running again. A duplicate that arrives while the first is
+// still in flight waits for it and gets the same answer. Reusing a key for a different request is a 422.
+// Requests without the header behave exactly as before (CLI, tests, curl).
+const inflightKeys = new Map();
+function idempotency(req, res, next) {
+  const key = req.get('Idempotency-Key');
+  if (req.method !== 'POST' || !key) return next();
+  if (!/^[\w.:-]{8,128}$/.test(key)) return res.status(400).json({ error: 'Invalid Idempotency-Key: use 8 to 128 letters, digits, dots, dashes, underscores or colons.' });
+  const fp = crypto.createHash('sha256').update(`${req.method} ${req.originalUrl.split('?')[0]} ${JSON.stringify(req.body || {})}`).digest('hex');
+  const replay = (status, body) => { res.set('Idempotent-Replay', 'true'); res.status(status).json(body); };
+  const reused = () => res.status(422).json({ error: 'This Idempotency-Key was already used for a different request.' });
+  const row = db().prepare('SELECT fingerprint, status, response FROM idempotency_keys WHERE key=?').get(key);
+  if (row) return row.fingerprint === fp ? replay(row.status, JSON.parse(row.response)) : reused();
+  const pending = inflightKeys.get(key);
+  if (pending) return pending.fp !== fp ? reused() : pending.promise.then(r => replay(r.status, r.body));
+  let done; const promise = new Promise(r => { done = r; });
+  const entry = { fp, promise }; inflightKeys.set(key, entry);
+  const release = (status, body) => {
+    if (inflightKeys.get(key) !== entry) return;
+    try {
+      if (status >= 200 && status < 300) {
+        db().prepare("DELETE FROM idempotency_keys WHERE created_at < ?").run(new Date(Date.now() - 24 * 3600 * 1000).toISOString());
+        db().prepare('INSERT OR IGNORE INTO idempotency_keys(key, fingerprint, status, response, created_at) VALUES (?,?,?,?,?)').run(key, fp, status, JSON.stringify(body), new Date().toISOString());
+      }
+    } finally { inflightKeys.delete(key); done({ status, body }); }
+  };
+  const origJson = res.json.bind(res);
+  res.json = body => { release(res.statusCode, body); return origJson(body); };
+  res.on('finish', () => release(res.statusCode, { error: 'Request finished without a JSON body.' })); // safety net; json() normally releases first
+  next();
+}
+app.use('/api', idempotency);
 app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use('/uploads', express.static(dbm.UPLOAD_DIR));
 const upload = multer({ dest: dbm.UPLOAD_DIR, limits: { fileSize: 10 * 1024 * 1024 } });
@@ -225,7 +261,7 @@ app.post('/api/workorders/:id/estimate', ah(async (req, res) => { if (!getWO(req
 app.post('/api/workorders/:id/cost-override', (req, res) => {
   const wo = getWO(req.params.id); if (!wo) return res.status(404).json({ error: 'not found' });
   const amount = req.body.amount === null || req.body.amount === '' ? null : Number(req.body.amount);
-  if (amount !== null && !(amount > 0)) return res.status(400).json({ error: 'amount must be a positive number or null' });
+  if (amount !== null && !(amount > 0)) return res.status(400).json({ error: 'Enter a cost above $0, like 1800, or leave it blank to clear the override.' });
   const before = ranking.compute(db()).ranked.find(r => r.id === wo.id)?.rank ?? null;
   touch(wo.id, { cost_override: amount, cost_override_reason: amount ? (req.body.reason || '') : null });
   const after = ranking.compute(db()).ranked.find(r => r.id === wo.id)?.rank ?? null;
@@ -248,7 +284,7 @@ app.post('/api/workorders/:id/phones', (req, res) => {
   const wo = getWO(req.params.id); if (!wo) return res.status(404).json({ error: 'not found' });
   const { number, label, vendor_name, kind = 'manual', source_url } = req.body;
   const n = tel.normalize(number);
-  if (!/^\+\d{8,15}$/.test(n)) return res.status(400).json({ error: 'Enter a valid phone number' });
+  if (!/^\+\d{8,15}$/.test(n)) return res.status(400).json({ error: 'Enter a phone number with a country code, like +1 617 555 0100.' });
   if (db().prepare('SELECT 1 FROM phones WHERE wo_id=? AND number=?').get(wo.id, n)) return res.status(400).json({ error: 'Number already on this work order' });
   const id = db().prepare('INSERT INTO phones (wo_id,label,number,kind,vendor_name,source_url,approved,created_at) VALUES (?,?,?,?,?,?,0,?)')
     .run(wo.id, label || vendor_name || n, n, kind, vendor_name || null, source_url || null, now()).lastInsertRowid;
@@ -361,7 +397,8 @@ app.post('/api/workorders/:id/close', (req, res) => {
 });
 
 app.post('/api/admin/reset', (req, res) => {
-  if (process.env.ALLOW_RESET === '0') return res.status(403).json({ error: 'reset disabled' });
+  // Reset is a developer tool (npm run reset). It is not available in production.
+  if (process.env.NODE_ENV === 'production' || process.env.ALLOW_RESET === '0') return res.status(403).json({ error: 'Reset is disabled on this server. Stop the server and run `npm run reset` to start fresh.' });
   dbm.reset(); res.json({ ok: true });
 });
 

@@ -50,6 +50,9 @@ test('1. Staff report on clickable floor map with photo; Grok description is edi
   await expect(page.getByTestId('analyze')).toBeDisabled();
   await expect(page.getByTestId('photo-needed')).toBeVisible();
   await expect(page.getByTestId('photo-needed')).toHaveText('Add a photo to continue');
+  await expect(page.locator('label[for=photo] .req-tag')).toHaveText('Required'); // the photo step reads as required
+  await expect(page.getByTestId('photo')).toHaveAttribute('aria-required', 'true');
+  await expect(page.getByTestId('room-badge')).toHaveCount(0);                  // fresh state: no open jobs on the map
   await page.getByTestId('note').fill('A note alone is not enough.');
   await expect(page.getByTestId('analyze')).toBeDisabled();
   await page.getByTestId('photo').setInputFiles(path.join(FIX, 'leak_room204.jpg'));
@@ -66,9 +69,13 @@ test('1. Staff report on clickable floor map with photo; Grok description is edi
   S.leak = await submitAndGetWO(page);
   await expect(page.getByTestId('room-open-wos')).toContainText(S.leak);
   await expect(page.getByTestId('room-open-wos')).not.toContainText('No open work orders');
+  // Status is a word + icon, not a dot: one open job reads "Open".
+  await expect(page.getByTestId('room-204').getByTestId('room-badge')).toHaveText('Open');
+  await expect(page.getByTestId('room-204')).toHaveAttribute('aria-label', 'Room 204, 1 open work order');
   await page.reload();
   await page.getByTestId('room-204').click();
   await expect(page.getByTestId('room-panel')).toContainText(S.leak);
+  await expect(page.getByTestId('room-204').getByTestId('room-badge')).toHaveText('Open'); // persists after reload
   await page.goto(`/#/wo/${S.leak}`);
   await expect(page.getByTestId('wo-desc')).toContainText('edited by staff');
   await expect(page.locator('[data-testid^=report-]').first()).toContainText("Grok's draft");
@@ -94,6 +101,14 @@ test('3. Broken light in Room 204 creates a separate work order routed In-House'
   expect(S.light).not.toBe(S.leak);
   await expect(page.getByTestId('room-open-wos')).toContainText(S.leak);
   await expect(page.getByTestId('room-open-wos')).toContainText(S.light);
+  // Room 204 now has two open jobs: a count badge ("2 open"), announced as such, and it persists after a reload.
+  await expect(page.getByTestId('room-204').getByTestId('room-badge')).toHaveText('2 open');
+  await expect(page.getByTestId('room-204')).toHaveAttribute('aria-label', 'Room 204, 2 open work orders');
+  await shot(page, '03b-room-204-count-badge', page.getByTestId('floor-map'));
+  await page.reload();
+  await page.getByTestId('room-204').click();
+  await expect(page.getByTestId('room-204').getByTestId('room-badge')).toHaveText('2 open');
+  await expect(page.getByTestId('room-204').getByTestId('room-badge')).toHaveAttribute('data-count', '2');
   await ensureScoped(page, S.light, 'Single lamp/ballast out in the fixture over the back row; replace lamp and ballast.');
   await page.goto('/#/in-house'); await page.reload();
   await expect(page.getByTestId(`job-${S.light}`)).toBeVisible();

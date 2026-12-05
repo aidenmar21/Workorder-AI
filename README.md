@@ -16,18 +16,20 @@ export XAI_API_KEY=...                        # never commit it
 
 ## Run
 ```bash
-npm run reset     # fresh state — see below
+npm run reset     # fresh state — see below. This is the ONLY way to reset: there is no reset button in the UI
 npm start         # http://localhost:3000  (PORT to change)
 npm run demo      # optional: reset the RUNNING app and load the full demo scenario via the API
 ```
 `npm run reset` works whether or not the server is running. If a server is up for this `VAR_DIR` (port in `var/server.json`, or `$PORT`, default 3000), the script calls `POST /api/admin/reset` so the live database handle is closed and reopened in-process. If no server is reachable, it resets the SQLite files (`var/app.db`, `-wal`, `-shm`) and `var/uploads` directly. Do not delete `app.db` by hand while the server is running — that leaves stale data or can crash the process. The footer also has a "Reset demo to fresh state" button, which hits the same endpoint.
 
+**Reset is not in the UI** (not on the staff page, the admin pages or the 404 page). `npm run reset` is a developer tool: it needs the server running with `NODE_ENV` unset (dev/test). With `NODE_ENV=production`, `POST /api/admin/reset` returns 403, and `npm run reset` refuses to run (and never falls back to deleting a live server's files when the server refuses). `npm run demo` also needs the reset endpoint, so it works in dev only.
+
 Pages: `#/report` (staff), `#/in-house`, `#/outsourced`, `#/needs-review`, `#/wo/<id>` (job detail: estimate sources, quotes, calls, history).
 
 ## Tests (live Grok calls; each suite starts its own server on a fresh temp DB)
 ```bash
-npm run test:api   # node:test: unit + classifier + live-Grok API checks (incl. server restart and CLI reset)
-npm run test:e2e   # Playwright headless; screenshots -> /workspace/school-facilities-shots
+npm run test:api   # node:test: unit + classifier + CSS contrast/mobile rules + idempotency + live-Grok API checks (incl. server restart and CLI reset)
+npm run test:e2e   # Playwright headless (desktop walkthrough + Phase 1 UX checks incl. a 390px touch viewport); screenshots -> /workspace/school-facilities-shots
 ```
 
 ## Environment variables
@@ -43,9 +45,16 @@ npm run test:e2e   # Playwright headless; screenshots -> /workspace/school-facil
 | `MAX_ESTIMATE_USD` | 1000000 | Server rejects Grok ranges whose high exceeds this |
 | `MAX_RANGE_RATIO` | 20 | Server rejects Grok ranges wider than this multiple (high/low) |
 | `TELEPHONY_PROVIDER` | `simulated` | `twilio` dials for real **only if** `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` are set |
-| `ALLOW_RESET` | on | Set `0` to disable the reset endpoint |
+| `NODE_ENV` | unset | `production` disables `POST /api/admin/reset` (403) and `npm run reset` |
+| `ALLOW_RESET` | on | Set `0` to disable the reset endpoint in any environment |
 
 ## Behaviour notes
+- **Photo step reads as required:** the photo field comes first, is labelled "Photo" with a visible "Required" tag, and the Analyze button is described by "Add a photo to continue" until a photo is attached.
+- **Errors are inline:** a message appears next to the field that needs fixing (`role="alert"`, `aria-invalid`, `aria-describedby`), and what was typed is kept. Toasts are only for confirmations. They live in one `aria-live="polite"` region, stay inside the viewport on phones, and are cleared when you move to another page.
+- **Status is never color only:** a room with open work orders shows an icon plus the word "Open" (one job) or a count badge such as "2 open" (several), and its accessible name says so ("Room 204, 2 open work orders").
+- **Double taps are safe:** buttons disable while a request is in flight, and every `POST /api/...` from the UI carries an `Idempotency-Key`. The server stores the first successful (2xx) response for the key for 24 hours, replays it for repeats (`Idempotent-Replay: true`), makes a concurrent duplicate wait for the first request, and answers `422` if a key is reused for a different request. Requests without the header behave as before. A failed network request is retried with the same key.
+- **Design tokens (WCAG):** `public/styles.css` `:root` holds the colors copied from the UX mockups. Muted text is `#5c6372` (5.57:1 on the page background, 6.03:1 on white), and control borders are `#7a808d` (3.66:1 on the page background, 3.96:1 on white). `tests/css.test.js` recomputes these ratios.
+- **Mobile:** form controls are 16px (no iOS zoom), the modal uses `88dvh`, hover styles only apply on hover-capable devices, buttons are at least 44px tall on touch screens or narrow windows, nav links wrap whole instead of splitting mid-word, and the page never scrolls sideways at 390px (wide tables scroll inside their card).
 - **Photo required:** every report, including a second report linked to an existing work order, must include a photo. Analyze and Submit stay disabled in the UI with the message "Add a photo to continue" until a photo is attached. A note is optional. `POST /api/reports/analyze` and `POST /api/reports` reject requests with no photo. Fixture images in `tests/fixtures/` are generated drawings, not real school photos.
 - **Dedupe:** Grok compares a new report with the **open** work orders in the same room and suggests linking it. Staff confirm or create a separate order. The server rejects `link_to` unless the target is Open, in the same building and room.
 - **Routing:** Grok suggests a route and explains why. A confidence below 0.55 goes to Needs Review. Admin moves are logged and the Grok history is kept. Confirming scope re-runs routing and the estimate.

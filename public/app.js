@@ -10,19 +10,74 @@ const CATS = ['HVAC', 'Plumbing', 'Electrical', 'Carpentry', 'Roofing', 'Grounds
 const URGS = ['Emergency', 'High', 'Normal', 'Low'];
 let STATUS = null;
 
+// Idempotency: every POST carries an Idempotency-Key. Identical requests that overlap (a double tap) or that are retried
+// after a network failure reuse the key, so the server runs the action once. The key is dropped once a response arrives.
+const pendingKeys = new Map();
+function newKey() {
+  const b = crypto.getRandomValues(new Uint8Array(16)); // works on plain http (randomUUID needs a secure context)
+  return 'ui-' + [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+}
 async function api(method, path, body, isForm) {
   const opt = { method, headers: {} };
   if (body && !isForm) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
   if (isForm) opt.body = body;
-  const r = await fetch(path, opt);
+  let fp = null;
+  if (method === 'POST' && !isForm) {
+    fp = path + ' ' + JSON.stringify(body || {});
+    const k = pendingKeys.get(fp);
+    if (!k || Date.now() - k.ts > 60000) pendingKeys.set(fp, { key: newKey(), ts: Date.now() }); // a stale key must not replay an old action
+    opt.headers['Idempotency-Key'] = pendingKeys.get(fp).key;
+  }
+  const r = await fetch(path, opt); // a network failure throws here and keeps the key, so a retry is safe
+  if (fp) pendingKeys.delete(fp);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(j.error || r.statusText); e.status = r.status; e.body = j; throw e; }
   return j;
 }
-function toast(msg, err) { const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.setAttribute('data-testid', 'toast'); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), err ? 7000 : 4000); }
+
+// Toasts live in one aria-live region (#toasts), stay inside the viewport, and are cleared when the route changes.
+function toast(msg, err) {
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.setAttribute('data-testid', 'toast');
+  if (err) t.setAttribute('role', 'alert');
+  t.textContent = msg; $('#toasts').appendChild(t); setTimeout(() => t.remove(), err ? 7000 : 4000);
+}
+const clearToasts = () => { $('#toasts').innerHTML = ''; };
+
+// Inline errors: the message sits next to the control that needs fixing; what the user typed is never cleared.
+const ERR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>';
+const errFor = new WeakMap(); let errSeq = 0;
+function clearError(owner) {
+  const d = errFor.get(owner); if (d) { d.remove(); errFor.delete(owner); }
+  if (owner.removeAttribute) { owner.removeAttribute('aria-invalid'); owner.removeAttribute('aria-describedby'); }
+}
+function showError(owner, msg, anchor) {
+  clearError(owner);
+  const d = document.createElement('div'); d.className = 'field-error'; d.setAttribute('role', 'alert');
+  d.id = 'err-' + (owner.id || 'e' + (++errSeq)); d.setAttribute('data-testid', 'error-' + (owner.id || owner.getAttribute('data-testid') || 'form'));
+  d.innerHTML = ERR_ICON + '<span></span>'; d.lastChild.textContent = msg;
+  (anchor || (owner.parentElement && owner.parentElement.classList.contains('row') ? owner.parentElement : owner)).after(d);
+  errFor.set(owner, d); return d;
+}
+function fieldError(el, msg) {
+  const d = showError(el, msg); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', d.id);
+  el.addEventListener('input', () => clearError(el), { once: true }); if (el.focus) el.focus();
+}
+class FieldError extends Error { constructor(el, msg) { super(msg); this.fieldEl = el; } }
 function modal(html) { $('#modal-box').innerHTML = html; $('#modal').classList.remove('hidden'); }
 function closeModal() { $('#modal').classList.add('hidden'); $('#modal-box').innerHTML = ''; }
-async function busy(btn, fn) { const t = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> ' + t; try { return await fn(); } catch (e) { toast(e.message, true); throw e; } finally { btn.disabled = false; btn.innerHTML = t; } }
+// Disable-on-submit: one run at a time per button; errors show inline (at opts.field when given, else under the button).
+async function busy(btn, fn, opts = {}) {
+  if (btn.dataset.inflight) return;
+  btn.dataset.inflight = '1';
+  const field = typeof opts.field === 'string' ? $(opts.field) : opts.field;
+  clearError(btn); if (field) clearError(field);
+  const t = btn.innerHTML; btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.innerHTML = '<span class="spinner"></span> ' + t;
+  try { return await fn(); } catch (e) {
+    const msg = e.status || e.fieldEl || !(e instanceof TypeError) ? e.message : "Couldn't reach the server. Check your connection and try again. What you entered is still here.";
+    const target = e.fieldEl || field;
+    if (target) fieldError(target, msg); else showError(btn, msg);
+  } finally { delete btn.dataset.inflight; btn.removeAttribute('aria-busy'); btn.disabled = false; btn.innerHTML = t; }
+}
 const routeTag = r => r ? `<span class="tag ${ROUTE_TAG[r]}">${ROUTES[r]}</span>` : '';
 const urgTag = u => `<span class="tag ${['Emergency', 'High'].includes(u) ? 'urg' : ''}">${esc(u)}</span>`;
 const SIM = '<span class="tag sim">SIMULATED</span>';
@@ -32,10 +87,13 @@ async function loadStatus() {
   const g = STATUS.grok, t = STATUS.telephony;
   $('#status-chips').innerHTML = `<span class="chip ${g.configured ? 'ok' : 'warn'}" data-testid="grok-chip">Grok ${g.configured ? 'live · ' + esc(g.model) : 'not configured'}</span>
     <span class="chip ${t.simulated ? 'warn' : 'ok'}" data-testid="tel-chip">Telephony: ${t.simulated ? 'SIMULATED' : esc(t.active)}</span>`;
-  $('#seeded').textContent = STATUS.seeded_at ? `Fresh state created ${new Date(STATUS.seeded_at).toLocaleString()}` : '';
 }
 
 // ---------------- router ----------------
+const TITLES = { report: 'Report an issue', 'in-house': 'In-House', outsourced: 'Outsourced', 'needs-review': 'Needs Review' };
+function notFound(app, title, msg) {
+  app.innerHTML = `<div class="notfound" data-testid="not-found"><h1>${title}</h1><p>${msg}</p><a class="btn" href="#/report" data-testid="back-to-reports">Back to reports</a></div>`;
+}
 let renderSeq = 0;
 async function render() {
   const seq = ++renderSeq;
@@ -43,14 +101,19 @@ async function render() {
   const [page, arg] = h.split('/');
   $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === page));
   const app = $('#app');
+  document.title = (page === 'wo' && arg ? arg : TITLES[page] || 'Page not found') + ' · School Facilities';
   try {
     if (page === 'report') await renderReport(app, seq);
     else if (PAGE_ROUTE[page]) await renderAdmin(app, PAGE_ROUTE[page]);
     else if (page === 'wo') await renderWO(app, arg);
-    else app.innerHTML = '<p>Not found</p>';
-  } catch (e) { if (seq === renderSeq) app.innerHTML = `<div class="flag">Error: ${esc(e.message)}</div>`; }
+    else notFound(app, 'Page not found', "That page isn't in this app. Go back to the reports to keep working.");
+  } catch (e) {
+    if (seq !== renderSeq) return;
+    if (e.status === 404 && page === 'wo') notFound(app, 'Work order not found', `We can't find work order ${esc(arg)}. It may have been removed or never existed.`);
+    else app.innerHTML = `<div class="flag">Error: ${esc(e.message)}</div>`;
+  }
 }
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', () => { clearToasts(); render(); });
 
 // ---------------- staff reporting ----------------
 const RS = { building: 'BPS-049', floor: '2', room: null, analysis: null, photo: null };
@@ -61,13 +124,13 @@ async function renderReport(app, seq) {
   const openByRoom = {}; for (const w of map.open_work_orders) (openByRoom[w.room] ||= []).push(w);
   const rooms = map.floors[RS.floor] || [];
   const odd = rooms.filter(r => +r % 2), even = rooms.filter(r => !(+r % 2));
-  const btn = r => `<button class="room ${RS.room === r ? 'selected' : ''}" data-room="${r}" data-testid="room-${r}" title="Room ${r}">${r}${openByRoom[r] ? '<span class="dot" title="open work order"></span>' : ''}</button>`;
+  const btn = r => { const n = (openByRoom[r] || []).length; return `<button class="room ${RS.room === r ? 'selected' : ''}" data-room="${r}" data-testid="room-${r}" aria-label="${roomLabel(r, n)}" title="${roomLabel(r, n)}">${r}${roomBadge(n)}</button>`; };
   app.innerHTML = `
   <h1>Report a facilities issue</h1>
   <p class="muted">Pick the room on the floor map, attach a photo (required), and optionally add a note, then review Grok's description before you submit.</p>
   <div class="grid2">
     <div class="card">
-      <div class="row"><label style="margin:0">Building</label>
+      <div class="row"><label for="building" style="margin:0">Building</label>
         <select id="building" class="grow" data-testid="building-select">${buildings.map(b => `<option value="${b.id}" ${b.id === RS.building ? 'selected' : ''}>${esc(b.name)} (${b.id})</option>`).join('')}</select></div>
       <p class="muted" style="margin:6px 0">${esc(map.building.address)} · built ${esc(map.building.year_built)} · ${map.building.enrollment.toLocaleString()} students (SY2026)</p>
       <div class="floor-tabs">${Object.keys(map.floors).map(f => `<button class="${f === RS.floor ? 'active' : ''}" data-floor="${f}" data-testid="floor-${f}">Floor ${f}</button>`).join('')}</div>
@@ -76,20 +139,20 @@ async function renderReport(app, seq) {
         <div class="corridor">Corridor · floor ${RS.floor}</div>
         <div class="wing">${even.map(btn).join('')}</div>
       </div>
-      <p class="muted" style="font-size:12px">${esc(map.note)} <span class="dot-legend">Red dot = open work order.</span></p>
+      <p class="muted" style="font-size:12px">${esc(map.note)} <span class="dot-legend">A badge on a room means it has open work orders; the number is how many.</span></p>
       ${RS.room ? `<div data-testid="room-panel"><h3>Room ${RS.room}</h3>
         <div data-testid="room-open-wos">${openWoHtml(openByRoom[RS.room] || [])}</div>
         <div class="muted" style="margin-top:6px">Past tickets ${SIM}: ${(map.history[RS.room] || []).map(h => `${esc(h.date)} ${esc(h.description)} (${esc(h.status)})`).join(' · ') || 'none'}</div></div>` : ''}
     </div>
     <div class="card" id="report-form">
       <h3>${RS.room ? `New report for Room ${RS.room}` : 'Select a room on the map'}</h3>
-      <label for="note">Note (optional)</label><textarea id="note" data-testid="note" placeholder="What's wrong? e.g. water dripping from the ceiling" ${RS.room ? '' : 'disabled'}></textarea>
-      <label for="photo">Photo (required)</label>
-      <p class="muted" style="margin:0 0 4px;font-size:12px">A photo is required to analyze or submit, including when linking a report to an existing work order. A note is optional. Demo fixture photos are generated images, not real school photos.</p>
-      <input type="file" id="photo" accept="image/*" data-testid="photo" ${RS.room ? '' : 'disabled'}>
+      <label for="photo">Photo <span class="req-tag">Required</span></label>
+      <p class="muted" id="photo-help" style="margin:0 0 4px;font-size:12px">Step 1: a photo is required to analyze or submit, including when linking a report to an existing work order. Demo fixture photos are generated images, not real school photos.</p>
+      <input type="file" id="photo" accept="image/*" required aria-required="true" aria-describedby="photo-help${RS.room ? ' photo-needed' : ''}" data-testid="photo" ${RS.room ? '' : 'disabled'}>
       <div id="photo-preview"></div>
       ${RS.room ? '<p class="flag" id="photo-needed" data-testid="photo-needed">Add a photo to continue</p>' : ''}
-      <div class="row" style="margin-top:10px"><button id="analyze" data-testid="analyze" disabled>Analyze with Grok</button></div>
+      <label for="note">Note (optional)</label><textarea id="note" data-testid="note" placeholder="What's wrong? e.g. water dripping from the ceiling" ${RS.room ? '' : 'disabled'}></textarea>
+      <div class="row" style="margin-top:10px"><button id="analyze" data-testid="analyze" aria-describedby="photo-needed" disabled>Analyze with Grok</button></div>
       <div id="review"></div>
     </div>
   </div>`;
@@ -111,7 +174,7 @@ async function renderReport(app, seq) {
   gatePhoto();
   $('#analyze').onclick = e => busy(e.currentTarget, async () => {
     const file = ($('#photo') && $('#photo').files[0]) || RS.photo;
-    if (!file) { toast('Add a photo to continue', true); return; }
+    if (!file) throw new FieldError($('#photo'), 'Add a photo to continue');
     const fd = new FormData(); fd.append('building_id', RS.building); fd.append('room', RS.room); fd.append('note', $('#note').value);
     fd.append('photo', file);
     const r = await api('POST', '/api/reports/analyze', fd, true);
@@ -119,6 +182,10 @@ async function renderReport(app, seq) {
     renderReview();
   });
 }
+const WRENCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg>';
+const roomLabel = (r, n) => `Room ${r}${n ? `, ${n} open work order${n === 1 ? '' : 's'}` : ''}`;
+// Status is never color alone: icon + "Open" for one job, a count badge ("2 open") for several.
+const roomBadge = n => n ? `<span class="room-badge${n > 1 ? ' count' : ''}" data-testid="room-badge" data-count="${n}">${n > 1 ? `${n} open` : `${WRENCH}Open`}</span>` : '';
 function renderReview() {
   const r = RS.analysis, a = r.analysis;
   const dupId = r.duplicate.match_id;
@@ -140,6 +207,7 @@ function renderReview() {
     <div id="submit-result"></div>`;
   $('#submit-report').onclick = e => busy(e.currentTarget, async () => {
     const link = $('input[name=link]:checked')?.value || null;
+    if (!$('#f-desc').value.trim()) throw new FieldError($('#f-desc'), 'Add a short description before you submit.');
     const res = await api('POST', '/api/reports', { building_id: RS.building, room: RS.room, note: r.note, photo: r.photo, analysis: a, analysis_source: r.analysis_source,
       final: { title: $('#f-title').value, description: $('#f-desc').value, category: $('#f-cat').value, urgency: $('#f-urg').value }, link_to: link });
     const wo = res.work_order;
@@ -169,7 +237,12 @@ function refreshRoomAfterSubmit(map, extra) {
   const open = Object.values(byId);
   if (box) box.innerHTML = openWoHtml(open);
   const btn = $(`.room[data-room="${RS.room}"]`);
-  if (btn && open.length && !btn.querySelector('.dot')) btn.insertAdjacentHTML('beforeend', '<span class="dot"></span>');
+  if (btn) {
+    const lbl = roomLabel(RS.room, open.length);
+    btn.setAttribute('aria-label', lbl); btn.setAttribute('title', lbl);
+    const old = btn.querySelector('.room-badge'); if (old) old.remove();
+    btn.insertAdjacentHTML('beforeend', roomBadge(open.length));
+  }
 }
 
 // ---------------- admin pages ----------------
@@ -261,7 +334,7 @@ async function renderWO(app, id) {
       <div class="row" style="margin-top:6px"><button class="small ghost" id="save-req">Save required items</button><button class="small ghost" id="reroute" data-testid="reroute">Ask Grok to re-route</button></div>
       <h3>Confirm scope</h3>
       ${d.scope_status === 'confirmed' ? `<div class="okbox">Scope confirmed: ${esc(d.scope_notes)}</div>` : '<p class="muted">Cause or scope not confirmed yet. Phone calls ask for diagnostic pricing until it is.</p>'}
-      <textarea id="scope-notes" data-testid="scope-notes" placeholder="e.g. Roofer confirmed failed flashing above Room 204; needs lift access">${d.scope_status === 'confirmed' ? '' : ''}</textarea>
+      <textarea id="scope-notes" data-testid="scope-notes" placeholder="e.g. What the contractor or inspector confirmed on site, and any access equipment needed">${d.scope_status === 'confirmed' ? '' : ''}</textarea>
       <div class="row" style="margin-top:6px"><select id="scope-cat"><option value="">Keep category (${esc(d.category)})</option>${CATS.map(c => `<option>${c}</option>`).join('')}</select>
       <button class="small" id="confirm-scope" data-testid="confirm-scope">Confirm scope & re-run Grok routing + estimate</button></div>
     </div>
@@ -319,10 +392,10 @@ async function renderWO(app, id) {
   $('#save-req').onclick = ev => busy(ev.currentTarget, async () => { await api('POST', `/api/workorders/${id}/required-items`, { items: $('#req-items').value.split('\n') }); toast('Saved'); reload(); });
   $('#reroute').onclick = ev => busy(ev.currentTarget, async () => { await api('POST', `/api/workorders/${id}/reroute`); reload(); });
   $('#confirm-scope').onclick = ev => busy(ev.currentTarget, async () => {
-    if (!$('#scope-notes').value.trim()) throw new Error('Describe the confirmed scope first');
+    if (!$('#scope-notes').value.trim()) throw new FieldError($('#scope-notes'), 'Describe the confirmed scope before you confirm it.');
     await api('POST', `/api/workorders/${id}/scope`, { scope_notes: $('#scope-notes').value, category: $('#scope-cat').value || undefined }); toast('Scope confirmed; Grok re-routed and re-estimated'); reload();
-  });
-  $('#set-cost').onclick = ev => busy(ev.currentTarget, async () => { await api('POST', `/api/workorders/${id}/cost-override`, { amount: $('#cost-ov').value || null, reason: $('#cost-ov-reason').value }); toast('Cost override saved'); reload(); });
+  }, { field: '#scope-notes' });
+  $('#set-cost').onclick = ev => busy(ev.currentTarget, async () => { await api('POST', `/api/workorders/${id}/cost-override`, { amount: $('#cost-ov').value || null, reason: $('#cost-ov-reason').value }); toast('Cost override saved'); reload(); }, { field: '#cost-ov' });
   $('#set-prio').onclick = ev => busy(ev.currentTarget, async () => { await api('POST', `/api/workorders/${id}/priority`, { override: $('#prio').value || null, reason: $('#prio-reason').value }); reload(); });
   $$('[data-select]').forEach(b => b.onclick = () => busy(b, async () => { await api('POST', `/api/workorders/${id}/quotes/${b.dataset.select}/select`); toast('Quote selected; shared ranking updated'); reload(); }));
   if (d.route !== 'outsourced') return;
@@ -330,14 +403,19 @@ async function renderWO(app, id) {
     const mine = $('#phone-mine').checked;
     await api('POST', `/api/workorders/${id}/phones`, { number: $('#phone-number').value, label: $('#phone-label').value || (mine ? 'My test number' : ''), kind: mine ? 'my_test' : 'manual' });
     toast('Number added (not approved yet)'); reload();
-  });
+  }, { field: '#phone-number' });
   $('#vendor-search').onclick = ev => busy(ev.currentTarget, async () => {
     const r = await api('POST', `/api/workorders/${id}/vendor-search`);
     toast(r.source === 'grok_live_search' ? `Grok found ${r.data.vendors.length} vendors (${r.added} added, none approved)` : 'Live search unavailable: ' + r.error, r.source !== 'grok_live_search');
     reload();
   });
   $('#seed-vendors').onclick = ev => busy(ev.currentTarget, async () => { const r = await api('POST', `/api/workorders/${id}/seed-vendors`); toast(`${r.added} unverified suggestions added (none approved, none called)`); reload(); });
-  $$('[data-approve]').forEach(c => c.onchange = async () => { await api('POST', `/api/workorders/${id}/phones/${c.dataset.approve}/approve`, { approved: c.checked }); reload(); });
+  $$('[data-approve]').forEach(c => c.onchange = async () => {
+    if (c.dataset.inflight) return; c.dataset.inflight = '1'; const want = c.checked; c.disabled = true; clearError(c);
+    try { await api('POST', `/api/workorders/${id}/phones/${c.dataset.approve}/approve`, { approved: want }); reload(); }
+    catch (e) { c.checked = !want; showError(c, e.message, c.closest('label')); }
+    finally { delete c.dataset.inflight; c.disabled = false; }
+  });
   $$('[data-call]').forEach(b => b.onclick = () => busy(b, async () => {
     const pv = await api('POST', `/api/workorders/${id}/calls/preview`, { phone_id: +b.dataset.call });
     modal(`<h2 style="margin-top:0">Before dialing</h2>
@@ -359,9 +437,5 @@ async function renderWO(app, id) {
   }));
 }
 
-$('#reset-btn').onclick = async () => {
-  if (!confirm('Delete all reports, work orders, calls and quotes and start fresh?')) return;
-  await api('POST', '/api/admin/reset'); RS.room = null; await loadStatus(); toast('Fresh state'); location.hash = '#/report'; render();
-};
 $('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
 loadStatus().then(render);
