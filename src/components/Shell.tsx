@@ -98,6 +98,10 @@ function shortHandle(name: string) {
   return (name.split(",")[0] || "school").split(" ")[0].toLowerCase();
 }
 
+function tradeClass(trade: string) {
+  return `trade-${trade.toLowerCase().replace(/\s+/g, "-")}`;
+}
+
 export function Shell({ view }: { view: View }) {
   const router = useRouter();
   const [buildings, setBuildings] = useState<Building[]>([]);
@@ -635,7 +639,7 @@ function Composer(props: {
         <div className="thread">
           <div className="reply">
             <div className="post-top">
-              <span className="avatar sm">AI</span>
+              <span className="avatar sm trade-hvac">AI</span>
               <span className="handle">Analysis</span>
               <span className="tiny">{props.classifier === "grok" ? "Grok" : "Mock"}</span>
             </div>
@@ -728,13 +732,13 @@ function Post({
   return (
     <article className="card">
       <div className="post-top">
-        <span className="avatar sm">{ticket.trade.slice(0, 1)}</span>
+        <span className={`avatar sm ${tradeClass(ticket.trade)}`}>{ticket.trade.slice(0, 1)}</span>
         <div>
           <div>
             <span className="handle">@{handle}</span> <span className="tiny">{dayLabel(ticket.dateOpened)}</span>
           </div>
         </div>
-        <span className="score">Priority {ticket.score.score}</span>
+        <span className={`score tier-${ticket.score.tier}`}>Priority {ticket.score.score}</span>
         <button type="button" className="quiet" aria-label="Open" onClick={onToggle}>
           <MoreHorizontal />
         </button>
@@ -742,7 +746,11 @@ function Post({
       <p className="post-body">{ticket.description}</p>
       {ticket.photoUrl ? <img src={ticket.photoUrl} alt="" style={{ borderRadius: 12, maxHeight: 180, objectFit: "cover", width: "100%" }} /> : null}
       <p className="edited">
-        {ticket.origin === "report" ? "Live" : "Simulated"} · {ticket.trade} · {ticket.score.tierLabel}
+        {ticket.origin === "report" ? "Live" : "Simulated"} · {ticket.trade} ·{" "}
+        <span className={`chip ${ticket.score.tier}`}>{ticket.score.tierLabel}</span>{" "}
+        <span className={ticket.recommendation.path === "outsource" ? "chip out" : "chip in"}>
+          {ticket.recommendation.path === "outsource" ? "Outsource" : "In-house"}
+        </span>
         {ticket.room ? ` · room ${ticket.room}` : ""} · {ticket.status}
         {ticket.score.stale ? " · older backlog" : ""}
       </p>
@@ -765,7 +773,7 @@ function Post({
               Tier first, then this total. The file tag {ticket.filePriority || "none"} is not the sort. Walking distance is not in the score.
             </p>
             <div className="parts">
-              <span className="part">U {ticket.score.urgency}</span>
+              <span className={`part ${ticket.score.tier}`}>U {ticket.score.urgency}</span>
               <span className="part">Affected {ticket.score.affected}</span>
               <span className="part">System {ticket.score.condition}</span>
               <span className="part">Repeat {ticket.score.repeat}</span>
@@ -773,7 +781,9 @@ function Post({
             </div>
           </div>
           <div className="reply">
-            <div className="handle">{ticket.recommendation.path === "outsource" ? "Outsource" : "In-house"}</div>
+            <div className={ticket.recommendation.path === "outsource" ? "handle decision-solicit" : "handle decision-assign-in-house"}>
+              {ticket.recommendation.path === "outsource" ? "Outsource" : "In-house"}
+            </div>
             <p className="post-body">{reasonLine}</p>
             <p className="tiny">
               {money(ticket.recommendation.estimateUsd)} simulated estimate. {ticket.recommendation.estimateBasis}
@@ -799,7 +809,7 @@ function Post({
             </label>
             <div className="actions">
               {ticket.recommendation.path === "in-house" ? (
-                <button className="pill" type="button" disabled={busy} onClick={() => onDecide("assign-in-house")}>
+                <button className="pill inhouse" type="button" disabled={busy} onClick={() => onDecide("assign-in-house")}>
                   Keep in-house
                 </button>
               ) : null}
@@ -826,7 +836,7 @@ function Post({
                     </label>
                   ) : null}
                   <div className="actions">
-                    <button className="pill" type="button" disabled={busy} onClick={() => onDecide("approve", quote.id)}>
+                    <button className="pill approve" type="button" disabled={busy} onClick={() => onDecide("approve", quote.id)}>
                       Approve
                     </button>
                   </div>
@@ -835,14 +845,14 @@ function Post({
             : null}
           {detail?.solicitation ? (
             <div className="reply">
-              <button className="pill ghost" type="button" disabled={busy} onClick={() => onDecide("deny")}>
+              <button className="pill deny" type="button" disabled={busy} onClick={() => onDecide("deny")}>
                 Deny quotes
               </button>
             </div>
           ) : null}
           {detail?.audit.map((entry) => (
             <div className="reply" key={entry.id}>
-              <div className="handle">Audit · {entry.action}</div>
+              <div className={`handle decision-${entry.action}`}>Audit · {entry.action}</div>
               <p className="tiny">
                 {entry.actor} · {when(entry.at)}
                 {entry.detail?.quote?.vendorName ? ` · ${entry.detail.quote.vendorName}` : ""}

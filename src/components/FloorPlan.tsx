@@ -63,13 +63,32 @@ export function FloorPlan({
               cx={pin.cx}
               cy={pin.cy}
               r={selectedId === pin.id ? 7 : 5}
-              fill={selectedId === pin.id ? "#111" : "#5b4dff"}
+              style={{ fill: `var(--${pin.tier})` }}
+              stroke={selectedId === pin.id ? "#111" : "#fff"}
+              strokeWidth={selectedId === pin.id ? 1.5 : 0}
             >
               <title>{pin.label}</title>
             </circle>
           </g>
         ))}
       </svg>
+      <div className="legend" aria-label="Priority colors">
+        {(
+          [
+            ["life", "Life safety"],
+            ["security", "Security"],
+            ["health", "Heat / water"],
+            ["access", "Access"],
+            ["ops", "Operations"],
+            ["cosmetic", "Low"],
+          ] as const
+        ).map(([tier, label]) => (
+          <span key={tier}>
+            <i className={`dot ${tier}`} />
+            {label}
+          </span>
+        ))}
+      </div>
       {onPickZone ? (
         <details className="tiny">
           <summary>Named spaces</summary>
